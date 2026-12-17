@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Testseite für Leser*innen</title>
+<link rel="stylesheet" href="../src/inhalt.css">
+<script src="attrappe.js"></script>
+<script src="../src/regeln.js"></script>
+<script src="../src/inhalt.js"></script>
+<style>
+  body { font: 16px/1.6 Georgia, serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+  code, pre { background: #eee; }
+</style>
+</head>
+<body>
+<h1>Bürger*innen-Dialog im Rathaus</h1>
+<p id="a">Liebe Leser*innen, die Stadt lädt alle Bürgerinnen und Bürger ein. Jede*r Teilnehmer*in
+erhält vorab die Unterlagen; der*die Moderator*in führt durch den Abend.</p>
+<p id="b">Wir sprechen mit den <a href="#">Expert*innen</a> und mit <strong>vielen</strong>
+Anwohner:innen. Die Meinung der Schüler_innen zählt ebenso wie die der LehrerInnen.</p>
+<p id="c">Ein*e Mitarbeiter*in des Amts nimmt Fragen entgegen. Die Ärztin oder der Arzt
+entscheidet im Einzelfall.</p>
+
+<h2>Bleibt unangetastet</h2>
+<p id="d">Quelltext: <code>Leser*innen</code></p>
+<pre id="e">Kolleg:innen im Quelltext</pre>
+<p><input id="f" value="Leser*innen im Eingabefeld"></p>
+<p><textarea id="g">Bürger:innen im Textfeld</textarea></p>
+<div id="h" contenteditable="true">Kolleg*innen im Editor</div>
+
+<h2>Nachgeladen</h2>
+<div id="i"></div>
+<script>
+  setTimeout(() => {
+    document.getElementById('i').innerHTML =
+      '<p>Später eingefügt: Die Kund*innen und Kolleg:innen sind informiert.</p>';
+  }, 300);
+</script>
+</body>
+</html>

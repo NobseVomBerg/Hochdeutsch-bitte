@@ -1,0 +1,7 @@
+/* Hochdeutsch bitte: geänderte Stellen, nur wenn »Änderungen markieren« an ist. */
+span[data-hdb] {
+  text-decoration: underline dotted #c2410c !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 3px !important;
+  cursor: help !important;
+}

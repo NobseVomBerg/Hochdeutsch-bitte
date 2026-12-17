@@ -1,0 +1,113 @@
+# Hochdeutsch bitte
+
+Browser-Erweiterung für Firefox, die gegenderte Formen auf Webseiten in
+Standarddeutsch umschreibt. Aus »Liebe Leser\*innen, jede:r Kolleg:in ist
+eingeladen« wird »Liebe Leser, jeder Kollege ist eingeladen«.
+
+Die Erweiterung arbeitet vollständig im Browser. Sie überträgt keine Daten und
+lädt nichts nach.
+
+## Was umgeschrieben wird
+
+| Gruppe | Beispiele | Ergebnis |
+| --- | --- | --- |
+| Substantive mit Sonderzeichen | Leser\*innen, Kolleg:in, Bürger_innen, LehrerInnen, Schüler/-innen, Lehrer(innen) | Leser, Kollege, Bürger, Lehrer, Schüler, Lehrer |
+| Paarformen bei Artikeln und Pronomen | der\*die, jede:r, ein/e, er/sie, seine/ihre, Angestellte\*r | der, jeder, ein, er, seine, Angestellter |
+| Doppelnennungen | Bürgerinnen und Bürger, die Ärztin oder der Arzt, Kundin/Kunde | Bürger, der Arzt, Kunde |
+| Eigene Ersetzungen | frei wählbare Wortpaare | |
+
+Jede Gruppe lässt sich in den Einstellungen einzeln abschalten.
+
+Das Regelwerk beachtet dabei die Grammatik, soweit sie sich aus dem Umfeld
+ablesen lässt:
+
+- Mehrzahlformen je nach Wort: Leser, Kollegen, Ärzte, Autoren, Chefs
+- Dativ Mehrzahl: »mit den Leser\*innen« wird »mit den Lesern«
+- schwach gebeugte Wörter: »mit dem\*der Kolleg\*in« wird »mit dem Kollegen«
+- Genitiv: »des\*der Autor\*in« wird »des Autors«
+- Zusammensetzungen: Leser\*innenbrief wird Leserbrief, Ärzt:innenkammer wird Ärztekammer
+- feminine Begleiter: »eine gute Lehrer\*in« wird »ein guter Lehrer«
+
+Eingabefelder, Editoren und Quelltext (`<code>`, `<pre>`) bleiben unangetastet,
+damit sich nichts ändert, was man selbst schreibt oder abschickt.
+
+## Bedienung
+
+- **Symbol in der Leiste**: zeigt, wie viele Stellen auf der Seite geändert wurden.
+- **Aufklappfenster**: ein- und ausschalten, die aktuelle Website ausnehmen,
+  Änderungen markieren.
+- **Änderungen markieren**: unterstreicht geänderte Stellen und zeigt beim
+  Überfahren das Original. Zum Prüfen der Regeln gedacht.
+- **Einstellungen**: Regelgruppen, eigene Ersetzungen, ausgenommene Websites
+  und ein Feld zum Ausprobieren.
+
+## Zum Testen in Firefox laden
+
+1. `about:debugging#/runtime/this-firefox` öffnen.
+2. »Temporäres Add-on laden …« wählen und die Datei `manifest.json` aus diesem
+   Ordner öffnen.
+3. Eine Seite mit gegenderten Texten neu laden.
+
+Ein temporäres Add-on bleibt bis zum Beenden von Firefox geladen. Nach
+Änderungen am Code genügt »Neu laden« auf derselben Seite. Vorausgesetzt wird
+Firefox 140 oder neuer.
+
+## Grenzen
+
+Deutsch lässt sich nicht fehlerfrei mit Mustern umschreiben. Bekannte Schwächen:
+
+- Der Fall wird am Artikel und an der Präposition davor erkannt. Fehlt beides
+  (»Wir helfen Leser\*innen«), bleibt die Grundform stehen (»Wir helfen Leser«
+  statt »Lesern«).
+- Bei femininem Artikel ohne Präposition (»Wir suchen eine Entwickler\*in«)
+  wird der Nominativ angenommen (»ein Entwickler«).
+- Relativpronomen und weitere Bezüge auf das Wort (»die Leser\*in, die …«)
+  werden nicht angepasst.
+- In Zusammensetzungen ist das Fugenelement geraten, wo es keine Regel gibt.
+- Texte in Attributen (Tooltips, Platzhalter) und im Shadow-DOM werden noch
+  nicht umgeschrieben.
+
+Falsch umgeschriebene Stellen bitte als
+[Issue](https://github.com/NobseVomBerg/Hochdeutsch-bitte/issues) melden, am
+besten mit dem Originalsatz. Er wird dann zum Testfall.
+
+## Entwicklung
+
+```
+manifest.json            Manifest V3
+src/regeln.js            Regelwerk, reine Textfunktionen
+src/inhalt.js            Content-Script: Textknoten umschreiben, Seite beobachten
+src/hintergrund.js       Einstellungen ausgeben, Zähler am Symbol
+src/einstellungen.js     Vorgaben, Laden und Speichern
+src/popup/               Aufklappfenster
+src/optionen/            Einstellungsseite
+test/faelle.js           Testfälle für das Regelwerk
+```
+
+Tests laufen ohne weitere Werkzeuge im Browser: einen einfachen Webserver im
+Projektordner starten (`python -m http.server 8765`) und
+`http://localhost:8765/test/index.html` öffnen. `test/seite.html` zeigt das
+Content-Script auf einer Beispielseite, mit `?markieren` samt Markierung. Mit
+Node geht es auch auf der Kommandozeile: `node test/lauf.js`.
+
+Neue Regeln beginnen mit einem Testfall in `test/faelle.js`.
+
+Paket für addons.mozilla.org bauen (braucht Node und
+[web-ext](https://github.com/mozilla/web-ext)):
+
+```
+npx web-ext lint
+npx web-ext build
+```
+
+## Geplant
+
+1. Partizipformen (Studierende, Mitarbeitende, Teilnehmende) als eigene,
+   abschaltbare Regelgruppe mit Wortliste
+2. Texte in Attributen und im Shadow-DOM
+3. Neutralisierungen (Lehrkraft, Redepult) als eigene Gruppe
+4. Chrome und Edge
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE). Copyright (c) 2026 NobseVomBerg.

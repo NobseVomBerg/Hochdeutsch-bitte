@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hochdeutsch bitte</title>
+<link rel="stylesheet" href="../oberflaeche.css">
+<style>
+  body { width: 300px; padding: .9rem 1rem 1rem; }
+  header { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; }
+  header img { width: 28px; height: 28px; }
+  h1 { font-size: 1rem; }
+  #stand { padding: .55rem .7rem; background: var(--flaeche-2); border-radius: 8px; margin-bottom: .4rem; }
+  #stand strong { font-variant-numeric: tabular-nums; }
+  footer { display: flex; gap: .5rem; margin-top: .7rem; }
+  footer button { flex: 1; }
+</style>
+</head>
+<body>
+<header>
+  <img src="../../icons/icon.svg" alt="">
+  <h1>Hochdeutsch bitte</h1>
+</header>
+<p id="stand" class="leise"></p>
+
+<label class="schalter"><input type="checkbox" id="aktiv"><span>Eingeschaltet</span></label>
+<label class="schalter"><input type="checkbox" id="seite">
+  <span>Auf dieser Website <small id="host"></small></span></label>
+<label class="schalter"><input type="checkbox" id="markieren">
+  <span>Änderungen markieren <small>Unterstreicht geänderte Stellen, Original beim Überfahren</small></span></label>
+
+<footer>
+  <button id="neuladen" class="haupt" hidden>Seite neu laden</button>
+  <button id="optionen">Einstellungen</button>
+</footer>
+<script src="../einstellungen.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "hochdeutsch-bitte",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser-Erweiterung, die gegenderte Formen auf Webseiten in Standarddeutsch umschreibt.",
+  "license": "MIT",
+  "author": "NobseVomBerg",
+  "homepage": "https://github.com/NobseVomBerg/Hochdeutsch-bitte",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NobseVomBerg/Hochdeutsch-bitte.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NobseVomBerg/Hochdeutsch-bitte/issues"
+  },
+  "scripts": {
+    "test": "node test/lauf.js",
+    "lint": "web-ext lint",
+    "start": "web-ext run",
+    "build": "web-ext build --overwrite-dest"
+  },
+  "webExt": {
+    "ignoreFiles": [
+      "test",
+      "package.json",
+      "package-lock.json",
+      "README.md",
+      ".claude"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Hochdeutsch bitte",
+  "version": "0.1.0",
+  "description": "Schreibt gegenderte Formen auf Webseiten in Standarddeutsch um: Sonderzeichen (Leser*innen), Paarformen (der/die, jede:r) und Doppelnennungen.",
+  "homepage_url": "https://github.com/NobseVomBerg/Hochdeutsch-bitte",
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "permissions": ["storage", "activeTab"],
+  "background": {
+    "scripts": ["src/einstellungen.js", "src/hintergrund.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/regeln.js", "src/inhalt.js"],
+      "css": ["src/inhalt.css"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "action": {
+    "default_title": "Hochdeutsch bitte",
+    "default_icon": "icons/icon.svg",
+    "default_popup": "src/popup/popup.html"
+  },
+  "options_ui": {
+    "page": "src/optionen/optionen.html",
+    "open_in_tab": true
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "hochdeutsch-bitte@extension",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}

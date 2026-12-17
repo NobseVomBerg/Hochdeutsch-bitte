@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Vorschau</title>
+</head>
+<body>
+<!-- Zeigt Einstellungsseite (?seite=optionen) oder Aufklappfenster (?seite=popup) mit Attrappe. -->
+<script>
+  const seite = new URLSearchParams(location.search).get('seite') === 'popup' ? 'popup' : 'optionen';
+  fetch('../src/' + seite + '/' + seite + '.html')
+    .then((r) => r.text())
+    .then((html) => {
+      const kopf = '<head><base href="/src/' + seite + '/"><script src="/test/attrappe.js"><\/script>';
+      document.open();
+      document.write(html.replace('<head>', kopf));
+      document.close();
+    });
+</script>
+</body>
+</html>

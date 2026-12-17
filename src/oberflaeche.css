@@ -1,0 +1,71 @@
+/* Hochdeutsch bitte – gemeinsames Aussehen von Aufklappfenster und Einstellungsseite */
+:root {
+  color-scheme: light dark;
+  --flaeche: #ffffff;
+  --flaeche-2: #f1f5f9;
+  --text: #0f172a;
+  --text-2: #475569;
+  --linie: #cbd5e1;
+  --akzent: #b91c1c;
+  --akzent-text: #ffffff;
+  --marke: #c2410c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --flaeche: #0f172a;
+    --flaeche-2: #1e293b;
+    --text: #f1f5f9;
+    --text-2: #94a3b8;
+    --linie: #334155;
+    --akzent: #f87171;
+    --akzent-text: #0f172a;
+    --marke: #fb923c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--flaeche);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+h1, h2 { margin: 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; }
+.leise { color: var(--text-2); }
+a { color: inherit; }
+
+label.schalter {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .45rem 0;
+  cursor: pointer;
+}
+label.schalter input { margin: .2rem 0 0; accent-color: var(--akzent); flex: none; }
+label.schalter small { display: block; color: var(--text-2); }
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--flaeche-2);
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  padding: .4rem .8rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--text-2); }
+button.haupt { background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text); }
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: 1px;
+}
+input[type="text"], textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  padding: .4rem .55rem;
+  width: 100%;
+}
+textarea { resize: vertical; }

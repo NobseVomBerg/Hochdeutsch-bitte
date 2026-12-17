@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hochdeutsch bitte – Regeltests</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 2rem; max-width: 60rem; }
+  .gut { color: #166534; } .schlecht { color: #b91c1c; }
+  table { border-collapse: collapse; margin-top: 1rem; }
+  td, th { border: 1px solid #ccc; padding: .3rem .6rem; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+<h1>Regeltests</h1>
+<p id="stand">läuft …</p>
+<table id="fehler" hidden>
+  <thead><tr><th>Gruppe</th><th>Eingabe</th><th>erwartet</th><th>ist</th></tr></thead>
+  <tbody></tbody>
+</table>
+<script src="../src/regeln.js"></script>
+<script src="faelle.js"></script>
+<script>
+  const e = HDBTest.pruefen(HochdeutschBitte);
+  const stand = document.getElementById('stand');
+  stand.textContent = (e.gesamt - e.fehler.length) + ' von ' + e.gesamt + ' bestanden';
+  stand.className = e.fehler.length ? 'schlecht' : 'gut';
+  if (e.fehler.length) {
+    const tabelle = document.getElementById('fehler');
+    tabelle.hidden = false;
+    for (const f of e.fehler) {
+      const zeile = tabelle.tBodies[0].insertRow();
+      for (const feld of [f.gruppe, f.eingabe, f.erwartet, f.ist]) zeile.insertCell().textContent = feld;
+    }
+  }
+</script>
+</body>
+</html>
