@@ -14,9 +14,18 @@ lädt nichts nach.
 | Substantive mit Sonderzeichen | Leser\*innen, Kolleg:in, Bürger_innen, LehrerInnen, Schüler/-innen, Lehrer(innen) | Leser, Kollege, Bürger, Lehrer, Schüler, Lehrer |
 | Paarformen bei Artikeln und Pronomen | der\*die, jede:r, ein/e, er/sie, seine/ihre, Angestellte\*r | der, jeder, ein, er, seine, Angestellter |
 | Doppelnennungen | Bürgerinnen und Bürger, die Ärztin oder der Arzt, Kundin/Kunde | Bürger, der Arzt, Kunde |
+| Partizipformen | Studierende, Mitarbeitende, Teilnehmende, Radfahrende, Studierendenwerk | Studenten, Mitarbeiter, Teilnehmer, Radfahrer, Studentenwerk |
 | Eigene Ersetzungen | frei wählbare Wortpaare | |
 
-Jede Gruppe lässt sich in den Einstellungen einzeln abschalten.
+Jede Gruppe lässt sich in den Einstellungen einzeln abschalten. Die eigenen
+Ersetzungen laufen zuerst und haben damit Vorrang: Wer »Lehrende« lieber als
+»Dozenten« liest statt als »Lehrer«, trägt das Wortpaar selbst ein.
+
+Partizipformen werden nur ersetzt, wenn sie in der Wortliste in
+`src/regeln.js` stehen (rund 120 Einträge, dazu Zusammensetzungen wie
+Lehramtsstudierende). Eingebürgerte Wörter bleiben, wie sie sind: Vorsitzende,
+Reisende, Auszubildende, Alleinerziehende, Anwesende. Ebenso bleibt eine
+bestimmte Frau stehen (»die Studierende Anna Müller«, »Sie ist Studierende«).
 
 Das Regelwerk beachtet dabei die Grammatik, soweit sie sich aus dem Umfeld
 ablesen lässt:
@@ -64,6 +73,11 @@ Deutsch lässt sich nicht fehlerfrei mit Mustern umschreiben. Bekannte Schwäche
 - Relativpronomen und weitere Bezüge auf das Wort (»die Leser\*in, die …«)
   werden nicht angepasst.
 - In Zusammensetzungen ist das Fugenelement geraten, wo es keine Regel gibt.
+- Partizipformen am Satzanfang vor einem Substantiv gelten als Adjektiv und
+  bleiben stehen (»Teilnehmende Schulen«, »Pflegende Angehörige«), auch wenn
+  ausnahmsweise das Substantiv gemeint ist (»Studierende Berlins«).
+- »den Studierenden« wird als Dativ Mehrzahl gelesen, »als Studierende« als
+  Mehrzahl.
 - Texte in Attributen (Tooltips, Platzhalter) und im Shadow-DOM werden noch
   nicht umgeschrieben.
 
@@ -102,11 +116,9 @@ npx web-ext build
 
 ## Geplant
 
-1. Partizipformen (Studierende, Mitarbeitende, Teilnehmende) als eigene,
-   abschaltbare Regelgruppe mit Wortliste
-2. Texte in Attributen und im Shadow-DOM
-3. Neutralisierungen (Lehrkraft, Redepult) als eigene Gruppe
-4. Chrome und Edge
+1. Texte in Attributen und im Shadow-DOM
+2. Neutralisierungen (Lehrkraft, Redepult) als eigene Gruppe
+3. Chrome und Edge
 
 ## Lizenz
 

@@ -7,8 +7,9 @@
  * Regelgruppen:
  *   paare   – Paarformen bei Artikeln, Pronomen, Adjektiven (der*die, jede:r, ein/e)
  *   doppel  – Doppelnennungen (Bürgerinnen und Bürger, die Ärztin oder der Arzt)
- *   zeichen – Substantive mit Sonderzeichen (Leser*innen, Kolleg:in, LehrerInnen)
- *   eigene  – Ersetzungsliste des Nutzers
+ *   zeichen  – Substantive mit Sonderzeichen (Leser*innen, Kolleg:in, LehrerInnen)
+ *   partizip – Partizipformen aus einer Wortliste (Studierende, Mitarbeitende)
+ *   eigene   – Ersetzungsliste des Nutzers, läuft vor allen anderen
  *
  * Deutsch lässt sich nicht fehlerfrei mit Mustern umschreiben. Wo der Fall
  * (Dativ, Genitiv) aus dem Umfeld nicht sicher ablesbar ist, wählt das
@@ -313,6 +314,12 @@
         continue;
       }
       break;
+    }
+    if (!k.det && !k.praep && i >= erstes) {
+      // das Wort, an dem die Suche endete: mitten im Satz großgeschrieben = Substantiv
+      const tok = toks[i];
+      k.halt = tok.w.toLowerCase();
+      k.haltNomen = istGross(tok.w) && i > 0 && !SATZANFANG.has(toks[i - 1].w);
     }
     return k;
   }
@@ -630,6 +637,179 @@
   }
 
   // ---------------------------------------------------------------------
+  // Gruppe »partizip«: Partizipformen (Studierende, Mitarbeitende)
+  // ---------------------------------------------------------------------
+
+  // [Partizip ohne Endung, Substantiv, nur mit Wort davor?]
+  // Nur was hier steht, wird ersetzt. Eingebürgerte Wörter wie Vorsitzende,
+  // Reisende, Auszubildende, Alleinerziehende bleiben, wie sie sind.
+  const PARTIZIPIEN = [
+    // Hochschule, Schule, Ausbildung
+    ['studierend', 'Student'], ['dozierend', 'Dozent'], ['promovierend', 'Doktorand'],
+    ['absolvierend', 'Absolvent'], ['lehrend', 'Lehrer'], ['unterrichtend', 'Lehrer'],
+    ['lernend', 'Lerner'], ['forschend', 'Forscher'], ['prüfend', 'Prüfer'],
+    ['begutachtend', 'Gutachter'], ['ausbildend', 'Ausbilder'], ['referierend', 'Referent'],
+    ['assistierend', 'Assistent'], ['hospitierend', 'Hospitant'], ['anfangend', 'Anfänger'],
+    ['abgehend', 'Abgänger', true],
+    // Arbeit
+    ['arbeitend', 'Arbeiter', true], ['teilnehmend', 'Teilnehmer'],
+    ['arbeitnehmend', 'Arbeitnehmer'], ['auftragnehmend', 'Auftragnehmer'],
+    ['versicherungsnehmend', 'Versicherungsnehmer'], ['kreditnehmend', 'Kreditnehmer'],
+    ['arbeitgebend', 'Arbeitgeber'], ['auftraggebend', 'Auftraggeber'],
+    ['herausgebend', 'Herausgeber'], ['gastgebend', 'Gastgeber'], ['geldgebend', 'Geldgeber'],
+    ['einsteigend', 'Einsteiger'], ['aussteigend', 'Aussteiger'], ['umsteigend', 'Umsteiger'],
+    ['bewerbend', 'Bewerber'], ['gründend', 'Gründer'], ['vertretend', 'Vertreter'],
+    ['dienstleistend', 'Dienstleister'], ['antragstellend', 'Antragsteller'],
+    ['empfangend', 'Empfänger'], ['beziehend', 'Bezieher', true], ['zahlend', 'Zahler', true],
+    // Verkehr
+    ['fahrend', 'Fahrer', true], ['zufußgehend', 'Fußgänger'], ['fußgehend', 'Fußgänger'],
+    ['fahrzeugführend', 'Fahrzeugführer'], ['pendelnd', 'Pendler'], ['radelnd', 'Radler'],
+    // Publikum, Kundschaft, Nutzung
+    ['besuchend', 'Besucher'], ['zuschauend', 'Zuschauer'], ['zuhörend', 'Zuhörer'],
+    ['lesend', 'Leser'], ['nutzend', 'Nutzer'], ['anwendend', 'Anwender'],
+    ['spielend', 'Spieler', true], ['kaufend', 'Käufer'], ['konsumierend', 'Konsument'],
+    ['verbrauchend', 'Verbraucher'], ['abonnierend', 'Abonnent'], ['rauchend', 'Raucher'],
+    ['gewinnend', 'Gewinner'],
+    // Wohnen
+    ['wohnend', 'Wohner', true], ['mietend', 'Mieter', true], ['besitzend', 'Besitzer', true],
+    // Politik, Gesellschaft
+    ['wählend', 'Wähler'], ['kandidierend', 'Kandidat'], ['demonstrierend', 'Demonstrant'],
+    ['protestierend', 'Demonstrant'], ['wandernd', 'Wanderer'], ['mitstreitend', 'Mitstreiter'],
+    // Pflege, Hilfe, Förderung
+    ['pflegend', 'Pfleger'], ['erziehend', 'Erzieher'], ['betreuend', 'Betreuer'],
+    ['beratend', 'Berater'], ['unterstützend', 'Unterstützer'], ['helfend', 'Helfer'],
+    ['spendend', 'Spender'], ['fördernd', 'Förderer'],
+    // Kultur, Medien, Veranstaltungen
+    ['musizierend', 'Musiker'], ['kunstschaffend', 'Künstler'], ['musikschaffend', 'Musiker'],
+    ['moderierend', 'Moderator'], ['organisierend', 'Organisator'],
+    ['kommentierend', 'Kommentator'], ['veranstaltend', 'Veranstalter'],
+    ['ausstellend', 'Aussteller'], ['verfassend', 'Verfasser'], ['übersetzend', 'Übersetzer'],
+    ['dolmetschend', 'Dolmetscher'],
+    // Wirtschaft, Technik
+    ['anbietend', 'Anbieter'], ['herstellend', 'Hersteller'], ['betreibend', 'Betreiber'],
+    ['produzierend', 'Produzent'], ['erzeugend', 'Erzeuger'], ['entwickelnd', 'Entwickler'],
+    ['programmierend', 'Programmierer'], ['gestaltend', 'Gestalter'], ['planend', 'Planer'],
+    // Freizeit
+    ['sporttreibend', 'Sportler'], ['jagend', 'Jäger'], ['angelnd', 'Angler'],
+  ];
+  // Wo das Partizip sonst meist Adjektiv ist, nur in festen Zusammensetzungen
+  for (const p of ['preis', 'verantwortungs', 'entscheidungs', 'amts', 'würden', 'funktions',
+    'brillen', 'masken', 'bedenken']) PARTIZIPIEN.push([p + 'tragend', gross(p) + 'träger']);
+  for (const p of ['tier', 'hunde', 'katzen', 'pferde', 'fahrzeug']) {
+    PARTIZIPIEN.push([p + 'haltend', gross(p) + 'halter']);
+  }
+  for (const p of ['projekt', 'team', 'schul', 'gruppen', 'abteilungs', 'kurs', 'seminar',
+    'spiel', 'einsatz', 'bau', 'übungs', 'sitzungs', 'versammlungs']) {
+    PARTIZIPIEN.push([p + 'leitend', gross(p) + 'leiter']);
+  }
+  PARTIZIPIEN.sort((a, b) => b[0].length - a[0].length);
+  const PARTIZIP_AUSNAHMEN = ['alleinerziehend', 'stellvertretend', 'zivildienstleistend',
+    'wehrdienstleistend'];
+
+  const RE_PARTIZIP = re(VOR +
+    R`(?:([Zz]u[\s\-]+Fuß[\s\-]+[Gg]ehend|(?:Rad|Auto|Fahrrad|Motorrad|Ski)\s+Fahrend)(e[nrm]?)` +
+    R`|(\p{Lu}[\p{L}\-]*end\p{Ll}+))` + NACH);
+  const VERDACHT_PARTIZIP = /end(?:e[nrm]?(?![\p{L}])|en\p{Ll})/u;
+  const DER_NOM = new Set(['der', 'dieser', 'jeder', 'jener', 'mancher', 'welcher', 'solcher']);
+  const MEHRZAHL_E = new Set(['alle', 'einige', 'mehrere', 'manche', 'solche', 'welche']);
+  const MENGE_ER = new Set(['vieler', 'zahlreicher', 'etlicher', 'sämtlicher', 'anderer',
+    'weiterer', 'beider']);
+  const PRAEP_AKK = new Set(['für', 'durch', 'gegen', 'ohne', 'um']);
+  const KOPULA_EINZAHL = new Set(['ist', 'war', 'bin', 'bist', 'wird', 'wurde', 'bleibt', 'blieb',
+    'sei', 'wäre']);
+
+  function partizipEintrag(l) {
+    if (endetAuf(l, PARTIZIP_AUSNAHMEN)) return null;
+    for (const e of PARTIZIPIEN) {
+      if (l.endsWith(e[0]) && !(e[2] && l === e[0])) return e;
+    }
+    return null;
+  }
+
+  function partizip(m, t, vorher) {
+    let stamm;
+    let endung;
+    let rest = '';
+    if (m[1]) {
+      stamm = m[1].replace(/[\s-]+/g, ''); // »zu Fuß Gehend« → »zuFußGehend«
+      endung = m[2];
+    } else {
+      // im Wort die Stelle suchen, an der ein bekanntes Partizip endet
+      const w = m[3];
+      const l = w.toLowerCase();
+      for (let i = l.indexOf('end'); i >= 0 && !stamm; i = l.indexOf('end', i + 1)) {
+        const schluss = /^(?:(e[nrm]?)|en(\p{Ll}+))$/u.exec(w.slice(i + 3));
+        if (!schluss || !partizipEintrag(l.slice(0, i + 3))) continue;
+        stamm = w.slice(0, i + 3);
+        endung = schluss[1] || 'en';
+        rest = schluss[2] || '';
+      }
+      if (!stamm) return null;
+    }
+    const eintrag = partizipEintrag(stamm.toLowerCase());
+    if (!eintrag) return null;
+    const kopf = stamm.slice(0, stamm.length - eintrag[0].length);
+    const wort = kopf
+      ? kopf + (kopf.endsWith('-') ? eintrag[1] : eintrag[1].toLowerCase())
+      : eintrag[1];
+    const f = formen(wort);
+
+    const ende = m.index + m[0].length;
+    const voll = vorher + t;
+    const pos = vorher.length + m.index;
+    if (rest) return f.fuge + rest; // Studierendenwerk → Studentenwerk
+    if (endung === 'en' && t[ende] === '-' && /\p{L}/u.test(t[ende + 1] || '')) return f.fuge;
+
+    // »Pflegende Angehörige«, »Teilnehmende Schulen«: am Satzanfang ein Adjektiv
+    const davor = voll.slice(Math.max(0, pos - 20), pos).trimEnd();
+    const satzanfang = davor === '' || SATZANFANG.has(davor[davor.length - 1]);
+    if (satzanfang && /^\s+\p{Lu}/u.test(t.slice(ende, ende + 12))) return null;
+
+    const k = kontext(voll, pos);
+    const dw = k.det ? k.det.w.toLowerCase() : '';
+    const kontraktion = !!(k.det && k.det.kontraktion);
+    if (dw === 'das') return null; // das Spielende
+    if (kontraktion && dw === 'der') return null; // »zur Studierenden«: eine bestimmte Frau
+    const letztesAdj = k.adj.length ? k.adj[k.adj.length - 1].w.toLowerCase() : '';
+
+    if (endung === 'e') {
+      if (!dw && KOPULA_EINZAHL.has(k.halt)) return null; // »Sie ist Studierende«
+      if (!dw) return f.pl; // Studierende, viele Studierende
+      if (kontraktion) return null;
+      if (DER_NOM.has(dw)) return f.sg; // der Studierende
+      if (MEHRZAHL_E.has(dw)) return f.pl; // einige Studierende
+      return null; // die/eine Studierende: eine bestimmte Frau
+    }
+    if (endung === 'em') return f.obl;
+    if (endung === 'er') {
+      if (EIN_TYP.test(dw)) return f.sg; // ein Studierender
+      if (/^(?:aller|einiger|mehrerer)$/.test(dw)) return f.pl;
+      if (dw) return null;
+      if (MENGE_ER.has(letztesAdj)) return f.pl; // vieler Studierender
+      if (!k.adj.length && k.haltNomen) return 'der ' + f.pl; // die Zahl Studierender
+      return f.sg;
+    }
+    // Endung -en
+    if (!dw) return /e$/.test(letztesAdj) ? f.pl : f.datpl; // sämtliche … / mit Studierenden
+    if (dw === 'einer' || dw === 'jeder') return null; // einer Studierenden: eine Frau
+    if (kontraktion || /em$/.test(dw)) return f.obl; // dem Studierenden
+    if (/es$/.test(dw)) return f.gen; // des Studierenden
+    if (/er$/.test(dw)) return f.pl; // der Studierenden: Genitiv Mehrzahl
+    if (/en$/.test(dw)) {
+      if (dw === 'einen') return f.obl;
+      if (/^(?:allen|einigen|mehreren)$/.test(dw)) return f.datpl;
+      const pr = k.praep ? k.praep.w : '';
+      if (PRAEP_AKK.has(pr) || (dw === 'keinen' && !PRAEP_DAT.has(pr))) return f.obl;
+      return f.datpl; // den Studierenden
+    }
+    return f.pl; // die, alle, unsere Studierenden
+  }
+
+  function gruppePartizip(fa, vorher) {
+    fa.lauf(RE_PARTIZIP, (m, t) => partizip(m, t, vorher));
+  }
+
+  // ---------------------------------------------------------------------
   // Gruppe »eigene«: Ersetzungsliste des Nutzers
   // ---------------------------------------------------------------------
 
@@ -664,22 +844,26 @@
   // Schnittstelle
   // ---------------------------------------------------------------------
 
-  const GRUPPEN = { paare: true, doppel: true, zeichen: true, eigene: true };
+  const GRUPPEN = { paare: true, doppel: true, zeichen: true, partizip: true, eigene: true };
 
   /**
    * Schreibt einen Text um.
-   * optionen: { gruppen: {paare, doppel, zeichen, eigene}, eigene: [{von, nach, wort}],
+   * optionen: { gruppen: {paare, doppel, zeichen, partizip, eigene},
+   *             eigene: [{von, nach, wort}],
    *             vorher: Text unmittelbar vor diesem Stück (nur zum Erkennen des Falls) }
    * Ergebnis: { text, stellen: [{start, ende, original}] } – Stellen im neuen Text.
    */
   function umschreiben(text, optionen) {
     const o = optionen || {};
     const g = Object.assign({}, GRUPPEN, o.gruppen);
+    const vorher = o.vorher || '';
     const fa = new Fassung(String(text));
+    // Die eigene Liste läuft zuerst: Was der Nutzer festlegt, hat Vorrang.
+    if (g.eigene && Array.isArray(o.eigene) && o.eigene.length) gruppeEigene(fa, o.eigene);
     if (g.paare) gruppePaare(fa);
     if (g.doppel) gruppeDoppel(fa);
-    if (g.zeichen && VERDACHT_ZEICHEN.test(fa.t)) gruppeZeichen(fa, o.vorher || '');
-    if (g.eigene && Array.isArray(o.eigene) && o.eigene.length) gruppeEigene(fa, o.eigene);
+    if (g.zeichen && VERDACHT_ZEICHEN.test(fa.t)) gruppeZeichen(fa, vorher);
+    if (g.partizip && VERDACHT_PARTIZIP.test(fa.t)) gruppePartizip(fa, vorher);
     return {
       text: fa.t,
       stellen: fa.marken.map((k) => ({ start: k.s, ende: k.e, original: k.o })),
@@ -689,7 +873,7 @@
   const api = {
     umschreiben,
     /** Lohnt es, den Text davor mitzugeben? */
-    brauchtKontext: (text) => VERDACHT_ZEICHEN.test(text),
+    brauchtKontext: (text) => VERDACHT_ZEICHEN.test(text) || VERDACHT_PARTIZIP.test(text),
     formen,
   };
 

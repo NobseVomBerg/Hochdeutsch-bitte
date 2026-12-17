@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Hochdeutsch bitte",
-  "version": "0.1.0",
-  "description": "Schreibt gegenderte Formen auf Webseiten in Standarddeutsch um: Sonderzeichen (Leser*innen), Paarformen (der/die, jede:r) und Doppelnennungen.",
+  "version": "0.2.0",
+  "description": "Schreibt gegenderte Formen auf Webseiten in Standarddeutsch um: Sonderzeichen (Leser*innen), Paarformen (der/die, jede:r), Doppelnennungen und Partizipformen (Studierende).",
   "homepage_url": "https://github.com/NobseVomBerg/Hochdeutsch-bitte",
   "icons": {
     "48": "icons/icon.svg",

@@ -41,6 +41,9 @@
   <label class="schalter"><input type="checkbox" data-gruppe="doppel">
     <span>Doppelnennungen
       <small>Bürgerinnen und Bürger, die Ärztin oder der Arzt → Bürger, der Arzt</small></span></label>
+  <label class="schalter"><input type="checkbox" data-gruppe="partizip">
+    <span>Partizipformen
+      <small>Studierende, Mitarbeitende, Teilnehmende, Radfahrende → Studenten, Mitarbeiter, Teilnehmer, Radfahrer. Eingebürgerte Wörter wie Vorsitzende oder Reisende bleiben.</small></span></label>
   <label class="schalter"><input type="checkbox" data-gruppe="eigene">
     <span>Eigene Ersetzungen <small>Die Liste weiter unten</small></span></label>
   <label class="schalter"><input type="checkbox" id="markieren">
@@ -51,13 +54,13 @@
 <section>
   <h2>Ausprobieren</h2>
   <p class="leise">Text eingeben oder einfügen. Das Ergebnis folgt den Schaltern oben und der eigenen Liste.</p>
-  <textarea id="probe" rows="4" spellcheck="false">Liebe Leser*innen, jede:r Kolleg:in ist eingeladen. Wir danken allen Bürgerinnen und Bürgern sowie den Unterstützer*innen.</textarea>
+  <textarea id="probe" rows="4" spellcheck="false">Liebe Leser*innen, jede:r Kolleg:in ist eingeladen. Wir danken allen Bürgerinnen und Bürgern, den Studierenden und den Mitarbeitenden.</textarea>
   <div id="ergebnis" aria-live="polite"></div>
 </section>
 
 <section>
   <h2>Eigene Ersetzungen</h2>
-  <p class="leise">Wortpaare, die zusätzlich ersetzt werden. Ein klein geschriebenes Wort wird auch am Satzanfang gefunden.</p>
+  <p class="leise">Wortpaare, die zusätzlich ersetzt werden. Sie haben Vorrang vor den eingebauten Regeln: Mit »Lehrende → Dozenten« bestimmst du selbst, was aus einem Wort wird. Ein klein geschriebenes Wort wird auch am Satzanfang gefunden.</p>
   <div class="zeile kopf"><span>Suchen</span><span>Ersetzen durch</span><span></span><span></span></div>
   <div id="eigene"></div>
   <button id="neu">Zeile hinzufügen</button>

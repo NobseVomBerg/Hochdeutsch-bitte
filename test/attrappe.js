@@ -27,7 +27,7 @@
             aktiv: true,
             einstellungen: {
               markieren: parameter.has('markieren'),
-              gruppen: { zeichen: true, paare: true, doppel: true, eigene: true },
+              gruppen: { zeichen: true, paare: true, doppel: true, partizip: true, eigene: true },
               eigene: [],
             },
           };
