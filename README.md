@@ -149,6 +149,21 @@ Paket als Artefakt »hochdeutsch-bitte-« samt Versionsnummer ab: unter
 [Actions](https://github.com/NobseVomBerg/Hochdeutsch-bitte/actions) den
 letzten Lauf öffnen und unten herunterladen. Lokal ist dafür kein Node nötig.
 
+### Versionen
+
+Die Versionsnummer steht in `manifest.json` und `package.json`, die Änderungen
+je Version in [CHANGELOG.md](CHANGELOG.md). Eine Versionsmarke legt bei GitHub
+ein [Release](https://github.com/NobseVomBerg/Hochdeutsch-bitte/releases) mit
+dem geprüften Paket an:
+
+```
+git tag v0.4.1
+git push origin v0.4.1
+```
+
+Die Marke muss zur Version im Manifest passen, und `CHANGELOG.md` braucht
+einen Abschnitt dafür; sonst bricht der Lauf ab.
+
 Wer das Paket für addons.mozilla.org selbst bauen will, braucht Node und
 [web-ext](https://github.com/mozilla/web-ext):
 

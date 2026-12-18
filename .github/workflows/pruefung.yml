@@ -1,10 +1,12 @@
 # Läuft bei jedem Hochladen und bei Pull Requests:
 # Regeltests, Mozillas Prüfwerkzeug und das fertige Paket zum Herunterladen.
+# Eine Versionsmarke wie v0.4.1 legt danach ein Release mit dem Paket an.
 name: Prüfung
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -41,3 +43,39 @@ jobs:
           name: hochdeutsch-bitte-${{ steps.manifest.outputs.version }}
           path: web-ext-artifacts/*.zip
           if-no-files-found: error
+
+  veroeffentlichen:
+    name: Release bei GitHub
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: pruefen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Marke mit dem Manifest vergleichen
+        id: marke
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          manifest="$(node -p "require('./manifest.json').version")"
+          if [ "$version" != "$manifest" ]; then
+            echo "Die Marke $GITHUB_REF_NAME passt nicht zur Version $manifest im Manifest." >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Geprüftes Paket holen
+        uses: actions/download-artifact@v8
+        with:
+          name: hochdeutsch-bitte-${{ steps.marke.outputs.version }}
+          path: paket
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.marke.outputs.version }}
+        run: |
+          node .github/notizen.js "$VERSION" > notizen.md
+          gh release create "$GITHUB_REF_NAME" paket/*.zip \
+            --title "Version $VERSION" --notes-file notizen.md --verify-tag
