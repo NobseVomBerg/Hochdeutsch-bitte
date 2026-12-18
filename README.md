@@ -1,5 +1,7 @@
 # Hochdeutsch bitte
 
+[![Prüfung](https://github.com/NobseVomBerg/Hochdeutsch-bitte/actions/workflows/pruefung.yml/badge.svg)](https://github.com/NobseVomBerg/Hochdeutsch-bitte/actions/workflows/pruefung.yml)
+
 Browser-Erweiterung für Firefox, die gegenderte Formen auf Webseiten in
 Standarddeutsch umschreibt. Aus »Liebe Leser\*innen, jede:r Kolleg:in ist
 eingeladen« wird »Liebe Leser, jeder Kollege ist eingeladen«. Dazu kommen
@@ -139,8 +141,16 @@ Regelwerk darüberlaufen und zeigt zwei Listen: jede Änderung mit Häufigkeit
 und Umfeld, und verdächtige Formen, die stehen geblieben sind. Die Texte
 gehören den jeweiligen Websites; `test/korpus/` steht in `.gitignore`.
 
-Paket für addons.mozilla.org bauen (braucht Node und
-[web-ext](https://github.com/mozilla/web-ext)):
+### Automatische Prüfung
+
+Bei jedem Hochladen nach GitHub laufen die Regeltests und Mozillas
+Prüfwerkzeug (`.github/workflows/pruefung.yml`). Der Lauf legt das fertige
+Paket als Artefakt »hochdeutsch-bitte« ab: unter
+[Actions](https://github.com/NobseVomBerg/Hochdeutsch-bitte/actions) den
+letzten Lauf öffnen und unten herunterladen. Lokal ist dafür kein Node nötig.
+
+Wer das Paket für addons.mozilla.org selbst bauen will, braucht Node und
+[web-ext](https://github.com/mozilla/web-ext):
 
 ```
 npx web-ext lint
