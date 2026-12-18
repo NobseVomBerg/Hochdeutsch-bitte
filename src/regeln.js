@@ -10,6 +10,7 @@
  *   zeichen  – Substantive mit Sonderzeichen (Leser*innen, Kolleg:in, LehrerInnen)
  *   partizip  – Partizipformen aus einer Wortliste (Studierende, Mitarbeitende)
  *   feiertage – »an Weihnachten« → »zu Weihnachten«, »an Karfreitag« → »am Karfreitag«
+ *   jahreszahl – »in 2024« → »im Jahr 2024«, nur in deutschem Text
  *   eigene    – Ersetzungsliste des Nutzers, läuft vor allen anderen
  *
  * Deutsch lässt sich nicht fehlerfrei mit Mustern umschreiben. Wo der Fall
@@ -902,6 +903,57 @@
   }
 
   // ---------------------------------------------------------------------
+  // Gruppe »jahreszahl«: in 2024 → im Jahr 2024
+  // ---------------------------------------------------------------------
+
+  const JAHR = R`(?:1[5-9]|20)\d\d`;
+  // 1 in · 2 Leerraum · 3 Jahr · 4 weitere Jahre (», 2023 und 2024«) · 5 Bindewort
+  const RE_JAHR = re(VOR + R`([Ii]n)(\s+)(` + JAHR + R`)((?:\s*,\s*` + JAHR +
+    R`)*\s*(und|sowie|bis|oder|[-–/])\s*` + JAHR + R`)?(?![\p{L}\p{N}]|[.,:\-–]\d)`);
+  const VERDACHT_JAHR = /[Ii]n\s+(?:1[5-9]|20)\d\d/;
+  // Folgt ein Substantiv oder eine Einheit, kann die Zahl eine Menge sein oder
+  // »in« zum Substantiv gehören: in 2000 Metern Höhe, in 2024 Fällen, in 2000 m
+  const RE_MENGE = /^\s*(?:(?:m|km|cm|mm|kg|g|l|ha)(?![\p{L}])|[°%€$])|^\s+\p{Lu}/u;
+  // »in 2024 erschienenen Büchern«: »in« gehört zum Substantiv dahinter
+  const RE_ATTRIBUT = /^\s+(\p{Ll}+e[nr])\s+\p{Lu}/u;
+  const KEIN_ATTRIBUT = new Set(['werden', 'wurden', 'haben', 'hatten', 'waren', 'sollen',
+    'sollten', 'wollen', 'wollten', 'können', 'konnten', 'müssen', 'mussten', 'kamen', 'gingen',
+    'stiegen', 'sanken', 'lagen', 'gaben', 'aber', 'oder', 'wieder', 'immer']);
+
+  // »in 2024« ist auch gutes Englisch. Ersetzt wird nur in deutschem Text.
+  const WOERTER_DE = new RegExp(R`(?<!\p{L})(?:der|die|das|und|ist|wurden?|haben|hat|wir|nicht|` +
+    R`mit|für|auch|sich|eine?|den|dem|des|im|zu|von|auf|wird|sind|bei|nach|über|dass|oder|` +
+    R`aber|noch|schon|mehr|als|wie|es|sie|er|ich)(?!\p{L})|[äöüß]`, 'giu');
+  const WOERTER_EN = new RegExp(R`(?<!\p{L})(?:the|and|were|is|are|of|for|with|has|have|had|` +
+    R`by|to|from|that|this|we|our|be|been|at|on|its|their|more|than|but)` +
+    R`(?!\p{L})`, 'giu');
+
+  function istDeutsch(voll, pos, ende, sprache) {
+    const umfeld = voll.slice(Math.max(0, pos - 140), pos) + ' ' + voll.slice(ende, ende + 140);
+    const de = (umfeld.match(WOERTER_DE) || []).length;
+    const en = (umfeld.match(WOERTER_EN) || []).length;
+    if (de !== en) return de > en;
+    return !sprache || /^de/i.test(sprache); // kein Anhalt im Text: Sprache der Seite
+  }
+
+  function jahreszahl(m, t, vorher, sprache) {
+    const voll = vorher + t;
+    const pos = vorher.length + m.index;
+    const ende = pos + m[0].length;
+    const danach = voll.slice(ende, ende + 60);
+    if (RE_MENGE.test(danach)) return null;
+    const attribut = RE_ATTRIBUT.exec(danach);
+    if (attribut && !DET.has(attribut[1]) && !KEIN_ATTRIBUT.has(attribut[1])) return null;
+    if (!istDeutsch(voll, pos, ende, sprache)) return null;
+    const mehrere = m[4] && m[5] !== 'oder';
+    return wie(m[1], mehrere ? 'in den Jahren' : 'im Jahr') + m[2] + m[3] + (m[4] || '');
+  }
+
+  function gruppeJahreszahl(fa, vorher, sprache) {
+    fa.lauf(RE_JAHR, (m, t) => jahreszahl(m, t, vorher, sprache));
+  }
+
+  // ---------------------------------------------------------------------
   // Gruppe »eigene«: Ersetzungsliste des Nutzers
   // ---------------------------------------------------------------------
 
@@ -939,12 +991,13 @@
   const UNSICHTBAR = /[\u00ad\u200b]/;
   const UNSICHTBAR_ALLE = /[\u00ad\u200b]/g;
   const GRUPPEN = { paare: true, doppel: true, zeichen: true, partizip: true, feiertage: true,
-    eigene: true };
+    jahreszahl: true, eigene: true };
 
   /**
    * Schreibt einen Text um.
-   * optionen: { gruppen: {paare, doppel, zeichen, partizip, feiertage, eigene},
+   * optionen: { gruppen: {paare, doppel, zeichen, partizip, feiertage, jahreszahl, eigene},
    *             eigene: [{von, nach, wort}],
+   *             sprache: lang-Angabe der Seite, falls bekannt (für »in 2024«),
    *             vorher: Text unmittelbar vor diesem Stück (nur zum Erkennen des Falls) }
    * Ergebnis: { text, stellen: [{start, ende, original}] } – Stellen im neuen Text.
    */
@@ -964,6 +1017,7 @@
     if (g.zeichen && VERDACHT_ZEICHEN.test(fa.t)) gruppeZeichen(fa, vorher);
     if (g.partizip && VERDACHT_PARTIZIP.test(fa.t)) gruppePartizip(fa, vorher);
     if (g.feiertage && VERDACHT_FEIERTAG.test(fa.t)) gruppeFeiertage(fa, vorher);
+    if (g.jahreszahl && VERDACHT_JAHR.test(fa.t)) gruppeJahreszahl(fa, vorher, o.sprache || '');
     if (getrennt && !fa.marken.length) return { text: roh, stellen: [] }; // nichts zu tun
     return {
       text: fa.t,
@@ -975,7 +1029,7 @@
     umschreiben,
     /** Lohnt es, den Text davor mitzugeben? */
     brauchtKontext: (text) => UNSICHTBAR.test(text) || VERDACHT_ZEICHEN.test(text) ||
-      VERDACHT_PARTIZIP.test(text) || VERDACHT_FEIERTAG.test(text),
+      VERDACHT_PARTIZIP.test(text) || VERDACHT_FEIERTAG.test(text) || VERDACHT_JAHR.test(text),
     formen,
   };
 

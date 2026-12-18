@@ -18,6 +18,7 @@ lädt nichts nach.
 | Doppelnennungen | Bürgerinnen und Bürger, die Ärztin oder der Arzt, Kundin/Kunde | Bürger, der Arzt, Kunde |
 | Partizipformen | Studierende, Mitarbeitende, Teilnehmende, Radfahrende, Studierendenwerk | Studenten, Mitarbeiter, Teilnehmer, Radfahrer, Studentenwerk |
 | Feiertage | an Weihnachten, an Ostern, an Silvester, an Karfreitag | zu Weihnachten, zu Ostern, zu Silvester, am Karfreitag |
+| Jahreszahlen | in 2024, in 2023 und 2024 | im Jahr 2024, in den Jahren 2023 und 2024 |
 | Eigene Ersetzungen | frei wählbare Wortpaare | |
 
 Jede Gruppe lässt sich in den Einstellungen einzeln abschalten. Die eigenen
@@ -35,6 +36,12 @@ Silvester, Neujahr, Allerheiligen, Fasching …) und einzelne Tage mit »am«
 (Heiligabend, Karfreitag, Ostersonntag, Aschermittwoch …). Gehört das »an« zu
 einem Verb oder Substantiv, bleibt es stehen: »an Weihnachten denken«,
 »Erinnerungen an Ostern«, »das Schöne an Weihnachten«.
+
+»in 2024« ist eine Übernahme aus dem Englischen; im Deutschen steht die
+Jahreszahl allein oder mit »im Jahr«. Weil »in 2024« auf englischen Seiten
+richtig ist, greift die Regel nur in deutschem Text: Sie zählt deutsche und
+englische Wörter im Umfeld und richtet sich sonst nach der Sprachangabe der
+Seite. Mengen bleiben stehen (»in 2000 Metern Höhe«, »in 2024 Fällen«).
 
 Das Regelwerk beachtet dabei die Grammatik, soweit sie sich aus dem Umfeld
 ablesen lässt:
@@ -90,6 +97,9 @@ Deutsch lässt sich nicht fehlerfrei mit Mustern umschreiben. Bekannte Schwäche
 - Bei den Feiertagen bleibt »an« im Zweifel stehen: Steht im selben Teilsatz
   ein Verb wie denken, glauben, mögen oder verdienen, wird nicht ersetzt, auch
   wenn die Zeitangabe gemeint ist (»Wir mögen an Weihnachten keinen Trubel«).
+- »in 2024« bleibt stehen, wenn ein großgeschriebenes Wort folgt, weil die Zahl
+  dann eine Menge sein kann (»in 2024 Fällen«). Damit bleibt auch »Wir haben
+  in 2024 Kunden gewonnen« unverändert.
 - Texte in Attributen (Tooltips, Platzhalter) und im Shadow-DOM werden noch
   nicht umgeschrieben.
 

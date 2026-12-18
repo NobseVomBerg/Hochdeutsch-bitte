@@ -36,6 +36,7 @@
     paarform: /(?<![\p{L}])\p{L}+[*_:·]\p{Ll}{1,6}(?![\p{L}])/gu,
     doppelnennung: /(?<![\p{L}])\p{Lu}[\p{L}-]*innen\s+(?:und|oder|sowie|bzw\.)\s+(?:\p{Ll}+\s+)?\p{Lu}\p{L}+|(?<![\p{L}])\p{Lu}\p{L}+\s+(?:und|oder|sowie|bzw\.)\s+(?:\p{Ll}+\s+)?\p{Lu}[\p{L}-]*innen(?![\p{L}])/gu,
     partizip: /(?<![\p{L}])\p{Lu}[\p{L}-]*end(?:e[nrm]?|en\p{Ll}+)(?![\p{L}])/gu,
+    jahreszahl: /(?<![\p{L}])[Ii]n\s+(?:1[5-9]|20)\d\d(?![\p{L}\p{N}])/gu,
     feiertag: /(?<![\p{L}])[Aa]n\s+(?:Weihnachten|Ostern|Pfingsten|Silvester|Neujahr|Heiligabend|Karfreitag|Allerheiligen|Fasching|Karneval|Halloween)(?![\p{L}])/gu,
   };
 

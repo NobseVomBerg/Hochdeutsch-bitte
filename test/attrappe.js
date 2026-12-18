@@ -27,7 +27,8 @@
             aktiv: true,
             einstellungen: {
               markieren: parameter.has('markieren'),
-              gruppen: { zeichen: true, paare: true, doppel: true, partizip: true, feiertage: true, eigene: true },
+              gruppen: { zeichen: true, paare: true, doppel: true, partizip: true,
+                feiertage: true, jahreszahl: true, eigene: true },
               eigene: [],
             },
           };

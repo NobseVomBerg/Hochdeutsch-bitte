@@ -59,6 +59,12 @@
     return s.slice(-120);
   }
 
+  /** lang-Angabe, die für das Element gilt (leer, wenn die Seite keine macht). */
+  function spracheVon(el) {
+    const traeger = el.nodeType === 1 && typeof el.closest === 'function' ? el.closest('[lang]') : null;
+    return (traeger && traeger.getAttribute('lang')) || '';
+  }
+
   function neuerText(text) {
     const k = document.createTextNode(text);
     erledigt.set(k, text);
@@ -71,10 +77,12 @@
     const eltern = knoten.parentNode;
     if (!eltern || !knoten.isConnected) return;
 
+    const mitUmfeld = HDB.brauchtKontext(text);
     const erg = HDB.umschreiben(text, {
       gruppen: cfg.gruppen,
       eigene: cfg.eigene,
-      vorher: HDB.brauchtKontext(text) ? textDavor(knoten) : '',
+      vorher: mitUmfeld ? textDavor(knoten) : '',
+      sprache: mitUmfeld ? spracheVon(eltern) : '',
     });
     if (!erg.stellen.length) return;
 
