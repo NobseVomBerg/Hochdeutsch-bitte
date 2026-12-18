@@ -1,26 +1,15 @@
 /* Hochdeutsch bitte – gemeinsames Aussehen von Aufklappfenster und Einstellungsseite */
+/* Farben je Farbschema: light-dark(hell, dunkel) folgt der Einstellung des Browsers. */
 :root {
   color-scheme: light dark;
-  --flaeche: #ffffff;
-  --flaeche-2: #f1f5f9;
-  --text: #0f172a;
-  --text-2: #475569;
-  --linie: #cbd5e1;
-  --akzent: #b91c1c;
-  --akzent-text: #ffffff;
-  --marke: #c2410c;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --flaeche: #0f172a;
-    --flaeche-2: #1e293b;
-    --text: #f1f5f9;
-    --text-2: #94a3b8;
-    --linie: #334155;
-    --akzent: #f87171;
-    --akzent-text: #0f172a;
-    --marke: #fb923c;
-  }
+  --flaeche: light-dark(#ffffff, #0f172a);
+  --flaeche-2: light-dark(#f1f5f9, #1e293b);
+  --text: light-dark(#0f172a, #f1f5f9);
+  --text-2: light-dark(#475569, #94a3b8);
+  --linie: light-dark(#cbd5e1, #334155);
+  --akzent: light-dark(#b91c1c, #f87171);
+  --akzent-text: light-dark(#ffffff, #0f172a);
+  --marke: light-dark(#c2410c, #fb923c);
 }
 * { box-sizing: border-box; }
 body {
@@ -41,7 +30,8 @@ label.schalter {
   padding: .45rem 0;
   cursor: pointer;
 }
-label.schalter input { margin: .2rem 0 0; accent-color: var(--akzent); flex: none; }
+input[type="checkbox"] { accent-color: var(--akzent); }
+label.schalter input { margin: .2rem 0 0; flex: none; }
 label.schalter small { display: block; color: var(--text-2); }
 
 button {

@@ -1,21 +1,16 @@
 <!DOCTYPE html>
-<html lang="de">
-<head>
 <meta charset="utf-8">
-<title>Vorschau</title>
-</head>
-<body>
-<!-- Zeigt Einstellungsseite (?seite=optionen) oder Aufklappfenster (?seite=popup) mit Attrappe. -->
 <script>
-  const seite = new URLSearchParams(location.search).get('seite') === 'popup' ? 'popup' : 'optionen';
-  fetch('../src/' + seite + '/' + seite + '.html')
-    .then((r) => r.text())
-    .then((html) => {
-      const kopf = '<head><base href="/src/' + seite + '/"><script src="/test/attrappe.js"><\/script>';
-      document.open();
-      document.write(html.replace('<head>', kopf));
-      document.close();
-    });
+  // Zeigt Einstellungsseite (?seite=optionen) oder Aufklappfenster (?seite=popup)
+  // mit der Attrappe aus attrappe.js, ohne installierte Erweiterung.
+  // Bewusst synchron geladen: So ist die Seite beim Ladeereignis vollständig,
+  // was die Bildschirmfotos für Mozilla brauchen (mozilla/eintrag.md).
+  (function () {
+    const seite = new URLSearchParams(location.search).get('seite') === 'popup' ? 'popup' : 'optionen';
+    const anfrage = new XMLHttpRequest();
+    anfrage.open('GET', '../src/' + seite + '/' + seite + '.html', false);
+    anfrage.send();
+    const kopf = '<head><base href="/src/' + seite + '/"><script src="/test/attrappe.js" charset="utf-8"><\/script>';
+    document.write(anfrage.responseText.replace(/^\s*<!DOCTYPE html>/i, '').replace('<head>', kopf));
+  })();
 </script>
-</body>
-</html>

@@ -1,6 +1,6 @@
 {
   "name": "hochdeutsch-bitte",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "Browser-Erweiterung, die gegenderte Formen auf Webseiten in Standarddeutsch umschreibt.",
   "license": "MIT",
@@ -26,6 +26,7 @@
       "package-lock.json",
       "README.md",
       "CHANGELOG.md",
+      "mozilla",
       ".claude"
     ]
   }

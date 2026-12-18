@@ -3,6 +3,13 @@
 Jede veröffentlichte Version hat hier einen Abschnitt. Sein Text wird beim
 Anlegen eines Releases bei GitHub übernommen.
 
+## 0.4.2 – 2026-12-18
+
+- Einstellungsseite: Spalten der eigenen Liste sind ausgerichtet, alle
+  Ankreuzfelder haben dieselbe Farbe.
+- Unterlagen für den Eintrag bei addons.mozilla.org: Texte, Bildschirmfotos
+  und Symbol im Ordner `mozilla/`.
+
 ## 0.4.1 – 2026-12-18
 
 - Die Versionsnummer steht im Aufklappfenster und auf der Einstellungsseite.

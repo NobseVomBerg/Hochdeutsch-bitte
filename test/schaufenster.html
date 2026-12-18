@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hochdeutsch bitte – Schaufenster</title>
+<!--
+  Vorlage für die Bildschirmfotos bei addons.mozilla.org (1280 × 800), siehe mozilla/eintrag.md.
+    ?ansicht=vergleich&markieren   derselbe Text vorher und nachher
+    ?ansicht=fenster&markieren     umgeschriebene Seite mit Aufklappfenster
+  Der Beispieltext ist erfunden. Umgeschrieben wird er vom echten Content-Script.
+-->
+<link rel="stylesheet" href="../src/inhalt.css">
+<script src="attrappe.js"></script>
+<script src="../src/regeln.js"></script>
+<script src="../src/inhalt.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+  body { background: #e8ecf1; color: #0f172a; font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+  .leiste { height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 32px; background: #1e293b; color: #f8fafc; }
+  .leiste img { width: 36px; height: 36px; }
+  .leiste strong { font-size: 20px; font-weight: 600; }
+  .leiste span { color: #cbd5e1; }
+  .symbol { margin-left: auto; position: relative; }
+  .symbol b { position: absolute; right: -10px; bottom: -6px; background: #475569; color: #fff; font-size: 12px; line-height: 1; padding: 3px 5px; border-radius: 4px; }
+  .spalten { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 28px 32px; }
+  .karte { background: #fff; border-radius: 12px; padding: 26px 30px 22px; height: 680px; box-shadow: 0 1px 3px rgb(15 23 42 / .12); }
+  .marke { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-bottom: 14px; }
+  .vorher .marke { background: #fee2e2; color: #991b1b; }
+  .nachher .marke { background: #dcfce7; color: #166534; }
+  .artikel { font: 21px/1.62 Georgia, "Times New Roman", serif; }
+  .artikel h1 { font-size: 30px; line-height: 1.25; margin: 0 0 16px; text-wrap: balance; }
+  .artikel p { margin: 0 0 16px; }
+  .artikel .ort { font: 13px/1.4 system-ui, "Segoe UI", sans-serif; color: #64748b; margin-bottom: 10px; }
+
+  /* Ansicht »fenster«: eine Seite, darüber das Aufklappfenster */
+  [data-ansicht="fenster"] .spalten { grid-template-columns: 1fr; padding: 28px 32px; }
+  [data-ansicht="fenster"] .vorher { display: none; }
+  [data-ansicht="fenster"] .nachher { padding-right: 400px; }
+  [data-ansicht="fenster"] .nachher .marke { display: none; }
+  [data-ansicht="fenster"] .artikel { font-size: 23px; }
+  [data-ansicht="fenster"] .artikel h1 { font-size: 34px; }
+  #fenster { display: none; position: absolute; top: 72px; right: 24px; width: 318px; height: 320px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; box-shadow: 0 12px 32px rgb(15 23 42 / .28); }
+  [data-ansicht="fenster"] #fenster { display: block; }
+</style>
+</head>
+<body>
+<div class="leiste">
+  <img src="../icons/icon.svg" alt="">
+  <strong>Hochdeutsch bitte</strong>
+  <span>Webseiten in Standarddeutsch lesen</span>
+  <div class="symbol"><img src="../icons/icon.svg" alt=""><b id="zahl"></b></div>
+</div>
+
+<div class="spalten">
+  <section class="karte vorher">
+    <span class="marke">Vorher</span>
+    <!-- data-hdb: das Content-Script lässt diesen Kasten unangetastet -->
+    <div class="artikel" id="vorher" data-hdb="aus"></div>
+  </section>
+  <section class="karte nachher">
+    <span class="marke">Nachher</span>
+    <div class="artikel" id="nachher"></div>
+  </section>
+</div>
+<iframe id="fenster" title="Aufklappfenster"></iframe>
+
+<template id="text">
+  <div class="ort">Stadtanzeiger · Lokales</div>
+  <h1>Bürger*innen-Dialog zum neuen Stadtpark</h1>
+  <p>Die Stadt lädt alle Bürgerinnen und Bürger zum Dialog über den neuen Stadtpark ein.
+  Jede:r Teilnehmer:in kann Vorschläge einreichen; der*die Moderator*in sammelt sie und
+  stellt sie den Planer*innen vor.</p>
+  <p>Auch die Studierenden der Hochschule und die Mitarbeitenden des Grünflächenamts sind
+  dabei. Mit den Anwohner:innen sprechen die Expert_innen schon seit dem Frühjahr.</p>
+  <p>Der Park soll in 2027 eröffnen. An Weihnachten und an Silvester bleibt die Baustelle
+  geschlossen.</p>
+</template>
+
+<script>
+  (function () {
+    const parameter = new URLSearchParams(location.search);
+    const ansicht = parameter.get('ansicht') === 'fenster' ? 'fenster' : 'vergleich';
+    document.documentElement.dataset.ansicht = ansicht;
+
+    const vorlage = document.getElementById('text');
+    document.getElementById('vorher').append(vorlage.content.cloneNode(true));
+    document.getElementById('nachher').append(vorlage.content.cloneNode(true));
+
+    // So viele Stellen ändert das Regelwerk in diesem Text: Zahl für Symbol und Fenster.
+    let anzahl = 0;
+    const lauf = document.createTreeWalker(vorlage.content, NodeFilter.SHOW_TEXT);
+    for (let n = lauf.nextNode(); n; n = lauf.nextNode()) {
+      anzahl += HochdeutschBitte.umschreiben(n.data).stellen.length;
+    }
+    document.getElementById('zahl').textContent = anzahl;
+    if (ansicht === 'fenster') {
+      const fenster = document.getElementById('fenster');
+      fenster.addEventListener('load', () => {
+        // so hoch wie sein Inhalt, wie das echte Aufklappfenster
+        fenster.style.height = fenster.contentDocument.documentElement.scrollHeight + 2 + 'px';
+      });
+      fenster.src = 'vorschau.html?seite=popup&hell&markieren&stand=' + anzahl;
+    }
+  })();
+</script>
+</body>
+</html>

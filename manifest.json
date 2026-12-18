@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Hochdeutsch bitte",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Schreibt Webseitentexte in Standarddeutsch um: gegenderte Formen (Leser*innen, der/die, Bürgerinnen und Bürger, Studierende) und »zu Weihnachten« statt »an Weihnachten«.",
   "homepage_url": "https://github.com/NobseVomBerg/Hochdeutsch-bitte",
   "icons": {

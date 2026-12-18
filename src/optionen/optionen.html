@@ -10,10 +10,10 @@
   header { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.5rem; }
   header img { width: 40px; height: 40px; }
   h1 { font-size: 1.4rem; }
-  section { border-top: 1px solid var(--linie); padding: 1.25rem 0; }
+  section { border-top: 1px solid var(--linie); padding: 1.25rem 0; scroll-margin-top: 1rem; }
   h2 { font-size: 1.05rem; margin-bottom: .5rem; }
   section > p { margin-bottom: .6rem; max-width: 65ch; }
-  .zeile { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: .5rem; align-items: center; margin-bottom: .4rem; }
+  .zeile { display: grid; grid-template-columns: 1fr 1fr 9.5rem 6rem; gap: .5rem; align-items: center; margin-bottom: .4rem; }
   .zeile label { display: flex; align-items: center; gap: .35rem; white-space: nowrap; color: var(--text-2); }
   .kopf { color: var(--text-2); font-size: .85rem; }
   #ergebnis { min-height: 4.5rem; padding: .6rem .7rem; background: var(--flaeche-2); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .5rem; }
@@ -57,7 +57,7 @@
       <small>Unterstreicht geänderte Stellen auf Webseiten und zeigt beim Überfahren das Original. Zum Prüfen gedacht.</small></span></label>
 </section>
 
-<section>
+<section id="ausprobieren">
   <h2>Ausprobieren</h2>
   <p class="leise">Text eingeben oder einfügen. Das Ergebnis folgt den Schaltern oben und der eigenen Liste.</p>
   <textarea id="probe" rows="4" spellcheck="false">Liebe Leser*innen, jede:r Kolleg:in ist eingeladen. Wir danken allen Bürgerinnen und Bürgern, den Studierenden und den Mitarbeitenden. An Weihnachten bleibt das Büro geschlossen. In 2024 war das auch so.</textarea>

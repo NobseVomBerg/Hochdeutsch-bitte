@@ -164,6 +164,9 @@ git push origin v0.4.1
 Die Marke muss zur Version im Manifest passen, und `CHANGELOG.md` braucht
 einen Abschnitt dafür; sonst bricht der Lauf ab.
 
+Texte, Bilder und Schrittfolge für den Eintrag bei addons.mozilla.org liegen
+in [mozilla/eintrag.md](mozilla/eintrag.md).
+
 Wer das Paket für addons.mozilla.org selbst bauen will, braucht Node und
 [web-ext](https://github.com/mozilla/web-ext):
 
