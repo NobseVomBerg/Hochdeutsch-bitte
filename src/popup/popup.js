@@ -10,6 +10,8 @@
   const host = E.hostVon((tab && tab.url) || '');
   let einstellungen = await E.laden();
 
+  $('version').textContent = 'v' + api.runtime.getManifest().version;
+
   function zeigen() {
     $('aktiv').checked = einstellungen.aktiv;
     $('markieren').checked = einstellungen.markieren;

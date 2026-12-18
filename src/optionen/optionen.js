@@ -9,6 +9,9 @@
   let einstellungen = await E.laden();
   let hinweis = 0;
 
+  const api = globalThis.browser || globalThis.chrome;
+  $('version').textContent = 'Hochdeutsch bitte, Version ' + api.runtime.getManifest().version;
+
   async function speichern() {
     await E.speichern(einstellungen);
     $('gespeichert').textContent = 'Gespeichert';

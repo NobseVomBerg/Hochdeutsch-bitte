@@ -8,7 +8,8 @@
   body { width: 300px; padding: .9rem 1rem 1rem; }
   header { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; }
   header img { width: 28px; height: 28px; }
-  h1 { font-size: 1rem; }
+  h1 { font-size: 1rem; white-space: nowrap; }
+  #version { margin-left: auto; font-size: .8rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
   #stand { padding: .55rem .7rem; background: var(--flaeche-2); border-radius: 8px; margin-bottom: .4rem; }
   #stand strong { font-variant-numeric: tabular-nums; }
   footer { display: flex; gap: .5rem; margin-top: .7rem; }
@@ -19,6 +20,7 @@
 <header>
   <img src="../../icons/icon.svg" alt="">
   <h1>Hochdeutsch bitte</h1>
+  <span id="version" class="leise"></span>
 </header>
 <p id="stand" class="leise"></p>
 

@@ -38,6 +38,7 @@
         return undefined;
       },
       openOptionsPage() {},
+      getManifest() { return { version: '0.0.0' }; },
     },
     tabs: {
       async query() { return [{ id: 1, url: 'https://www.beispiel.de/artikel' }]; },

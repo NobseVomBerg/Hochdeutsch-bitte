@@ -145,7 +145,7 @@ gehören den jeweiligen Websites; `test/korpus/` steht in `.gitignore`.
 
 Bei jedem Hochladen nach GitHub laufen die Regeltests und Mozillas
 Prüfwerkzeug (`.github/workflows/pruefung.yml`). Der Lauf legt das fertige
-Paket als Artefakt »hochdeutsch-bitte« ab: unter
+Paket als Artefakt »hochdeutsch-bitte-« samt Versionsnummer ab: unter
 [Actions](https://github.com/NobseVomBerg/Hochdeutsch-bitte/actions) den
 letzten Lauf öffnen und unten herunterladen. Lokal ist dafür kein Node nötig.
 
