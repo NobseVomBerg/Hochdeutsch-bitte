@@ -2,7 +2,9 @@
 
 Browser-Erweiterung für Firefox, die gegenderte Formen auf Webseiten in
 Standarddeutsch umschreibt. Aus »Liebe Leser\*innen, jede:r Kolleg:in ist
-eingeladen« wird »Liebe Leser, jeder Kollege ist eingeladen«.
+eingeladen« wird »Liebe Leser, jeder Kollege ist eingeladen«. Dazu kommen
+Regeln, die nichts mit Gendern zu tun haben, etwa »zu Weihnachten« statt
+»an Weihnachten«.
 
 Die Erweiterung arbeitet vollständig im Browser. Sie überträgt keine Daten und
 lädt nichts nach.
@@ -15,6 +17,7 @@ lädt nichts nach.
 | Paarformen bei Artikeln und Pronomen | der\*die, jede:r, ein/e, er/sie, seine/ihre, Angestellte\*r | der, jeder, ein, er, seine, Angestellter |
 | Doppelnennungen | Bürgerinnen und Bürger, die Ärztin oder der Arzt, Kundin/Kunde | Bürger, der Arzt, Kunde |
 | Partizipformen | Studierende, Mitarbeitende, Teilnehmende, Radfahrende, Studierendenwerk | Studenten, Mitarbeiter, Teilnehmer, Radfahrer, Studentenwerk |
+| Feiertage | an Weihnachten, an Ostern, an Silvester, an Karfreitag | zu Weihnachten, zu Ostern, zu Silvester, am Karfreitag |
 | Eigene Ersetzungen | frei wählbare Wortpaare | |
 
 Jede Gruppe lässt sich in den Einstellungen einzeln abschalten. Die eigenen
@@ -26,6 +29,12 @@ Partizipformen werden nur ersetzt, wenn sie in der Wortliste in
 Lehramtsstudierende). Eingebürgerte Wörter bleiben, wie sie sind: Vorsitzende,
 Reisende, Auszubildende, Alleinerziehende, Anwesende. Ebenso bleibt eine
 bestimmte Frau stehen (»die Studierende Anna Müller«, »Sie ist Studierende«).
+
+Bei den Feiertagen stehen Feste mit »zu« (Weihnachten, Ostern, Pfingsten,
+Silvester, Neujahr, Allerheiligen, Fasching …) und einzelne Tage mit »am«
+(Heiligabend, Karfreitag, Ostersonntag, Aschermittwoch …). Gehört das »an« zu
+einem Verb oder Substantiv, bleibt es stehen: »an Weihnachten denken«,
+»Erinnerungen an Ostern«, »das Schöne an Weihnachten«.
 
 Das Regelwerk beachtet dabei die Grammatik, soweit sie sich aus dem Umfeld
 ablesen lässt:
@@ -78,6 +87,9 @@ Deutsch lässt sich nicht fehlerfrei mit Mustern umschreiben. Bekannte Schwäche
   ausnahmsweise das Substantiv gemeint ist (»Studierende Berlins«).
 - »den Studierenden« wird als Dativ Mehrzahl gelesen, »als Studierende« als
   Mehrzahl.
+- Bei den Feiertagen bleibt »an« im Zweifel stehen: Steht im selben Teilsatz
+  ein Verb wie denken, glauben, mögen oder verdienen, wird nicht ersetzt, auch
+  wenn die Zeitangabe gemeint ist (»Wir mögen an Weihnachten keinen Trubel«).
 - Texte in Attributen (Tooltips, Platzhalter) und im Shadow-DOM werden noch
   nicht umgeschrieben.
 

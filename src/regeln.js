@@ -8,8 +8,9 @@
  *   paare   – Paarformen bei Artikeln, Pronomen, Adjektiven (der*die, jede:r, ein/e)
  *   doppel  – Doppelnennungen (Bürgerinnen und Bürger, die Ärztin oder der Arzt)
  *   zeichen  – Substantive mit Sonderzeichen (Leser*innen, Kolleg:in, LehrerInnen)
- *   partizip – Partizipformen aus einer Wortliste (Studierende, Mitarbeitende)
- *   eigene   – Ersetzungsliste des Nutzers, läuft vor allen anderen
+ *   partizip  – Partizipformen aus einer Wortliste (Studierende, Mitarbeitende)
+ *   feiertage – »an Weihnachten« → »zu Weihnachten«, »an Karfreitag« → »am Karfreitag«
+ *   eigene    – Ersetzungsliste des Nutzers, läuft vor allen anderen
  *
  * Deutsch lässt sich nicht fehlerfrei mit Mustern umschreiben. Wo der Fall
  * (Dativ, Genitiv) aus dem Umfeld nicht sicher ablesbar ist, wählt das
@@ -810,6 +811,61 @@
   }
 
   // ---------------------------------------------------------------------
+  // Gruppe »feiertage«: an Weihnachten → zu Weihnachten
+  // ---------------------------------------------------------------------
+
+  // Feste stehen mit »zu«, einzelne Tage mit »am«.
+  const FESTE = ['Weihnachten', 'Ostern', 'Pfingsten', 'Silvester', 'Neujahr', 'Allerheiligen',
+    'Allerseelen', 'Fronleichnam', R`Christi\s+Himmelfahrt`, R`Mariä\s+Himmelfahrt`,
+    'Himmelfahrt', 'Fasching', 'Fastnacht', 'Karneval', 'Halloween', 'Erntedank', 'Dreikönig',
+    R`Heilige?\s+Drei\s+Könige`, 'Lichtmess', 'Chanukka', 'Pessach', 'Thanksgiving'];
+  const FESTTAGE = ['Heiligabend', 'Karfreitag', 'Gründonnerstag', 'Aschermittwoch',
+    'Rosenmontag', 'Ostersonntag', 'Ostermontag', 'Pfingstsonntag', 'Pfingstmontag',
+    'Neujahrstag', 'Silvesterabend', 'Muttertag', 'Vatertag', 'Valentinstag',
+    'Reformationstag', 'Totensonntag', 'Volkstrauertag', 'Nikolaustag', 'Dreikönigstag',
+    'Martinstag'];
+  const RE_FEIERTAG = re(VOR + R`([Aa]n)(\s+)(?:(` + FESTE.join('|') + ')|(' +
+    FESTTAGE.join('|') + '))' + NACH);
+  const VERDACHT_FEIERTAG = new RegExp(R`[Aa]n\s+(?:` + FESTE.concat(FESTTAGE).join('|') + ')', 'u');
+
+  // »an« gehört hier zum Verb, Substantiv oder Adjektiv und bleibt:
+  // an Weihnachten denken, Erinnerungen an Ostern, das Schöne an Weihnachten
+  const AN_REGIERT = new RegExp(R`(?<!\p{L})(?:` +
+    R`(?:[Dd]enk|[Dd]acht|gedacht|[Ee]rinner|[Gg]laub|[Gg]ewöhn|[Zz]weif|[Oo]rientier|` +
+    R`[Vv]erdien|[Tt]eiln[ei]|teilgenommen|[Ff]esth[aä]lt|festhielt|[Gg]efällt|[Gg]efiel|` +
+    R`gefallen|[Ss]tört|stören|störte|[Nn]ervt|nerven|nervte|[Hh]ass|[Ss]chätz|geliebt|` +
+    R`Erinnerung|Gedanke|Freude|Spaß|Interesse|Kritik|Anteil|Mangel|Bedarf|Anlehnung)` +
+    R`|(?:liebe|liebst|liebt|lieben|liebte|mag|magst|mögen|mögt|mochten?|hängt|hängen|hing|` +
+    R`ändert|ändern|änderte)(?!\p{L}))`, 'u');
+  const AN_DAVOR = new Set(['bis', 'nah', 'nahe', 'näher', 'dicht', 'reich', 'schuld', 'vorbei',
+    'dran', 'etwas', 'nichts', 'alles', 'viel', 'vieles', 'wenig', 'einiges', 'manches',
+    'brief', 'mail', 'nachricht', 'gruß', 'grüße', 'dank', 'frage', 'karte', 'appell']);
+
+  function feiertag(m, t, vorher) {
+    const voll = vorher + t;
+    const pos = vorher.length + m.index;
+    const ende = pos + m[0].length;
+    // der Teilsatz um die Fundstelle, begrenzt durch Satzzeichen
+    const links = voll.slice(Math.max(0, pos - 160), pos);
+    const rechts = voll.slice(ende, ende + 160);
+    const davor = links.slice(links.search(/[^.!?;:,]*$/));
+    const schluss = rechts.search(/[.!?;:,]/);
+    const danach = schluss < 0 ? rechts : rechts.slice(0, schluss);
+    if (AN_REGIERT.test(davor) || AN_REGIERT.test(danach)) return null;
+    const wortDavor = /([\p{L}]+)\s+$/u.exec(davor);
+    if (wortDavor && AN_DAVOR.has(wortDavor[1].toLowerCase())) return null;
+    if (/(?<!\p{L})[Dd]as\s+\p{Lu}\p{L}*e\s+$/u.test(davor)) return null; // das Schöne an …
+    const fest = m[3] || m[4];
+    if (/^-\p{L}/u.test(rechts)) return null; // Teil einer Zusammensetzung
+    if (fest === 'Silvester' && /^\s+\p{Lu}/u.test(rechts)) return null; // der Vorname
+    return wie(m[1], m[3] ? 'zu' : 'am') + m[2] + fest;
+  }
+
+  function gruppeFeiertage(fa, vorher) {
+    fa.lauf(RE_FEIERTAG, (m, t) => feiertag(m, t, vorher));
+  }
+
+  // ---------------------------------------------------------------------
   // Gruppe »eigene«: Ersetzungsliste des Nutzers
   // ---------------------------------------------------------------------
 
@@ -844,11 +900,12 @@
   // Schnittstelle
   // ---------------------------------------------------------------------
 
-  const GRUPPEN = { paare: true, doppel: true, zeichen: true, partizip: true, eigene: true };
+  const GRUPPEN = { paare: true, doppel: true, zeichen: true, partizip: true, feiertage: true,
+    eigene: true };
 
   /**
    * Schreibt einen Text um.
-   * optionen: { gruppen: {paare, doppel, zeichen, partizip, eigene},
+   * optionen: { gruppen: {paare, doppel, zeichen, partizip, feiertage, eigene},
    *             eigene: [{von, nach, wort}],
    *             vorher: Text unmittelbar vor diesem Stück (nur zum Erkennen des Falls) }
    * Ergebnis: { text, stellen: [{start, ende, original}] } – Stellen im neuen Text.
@@ -864,6 +921,7 @@
     if (g.doppel) gruppeDoppel(fa);
     if (g.zeichen && VERDACHT_ZEICHEN.test(fa.t)) gruppeZeichen(fa, vorher);
     if (g.partizip && VERDACHT_PARTIZIP.test(fa.t)) gruppePartizip(fa, vorher);
+    if (g.feiertage && VERDACHT_FEIERTAG.test(fa.t)) gruppeFeiertage(fa, vorher);
     return {
       text: fa.t,
       stellen: fa.marken.map((k) => ({ start: k.s, ende: k.e, original: k.o })),
@@ -873,7 +931,8 @@
   const api = {
     umschreiben,
     /** Lohnt es, den Text davor mitzugeben? */
-    brauchtKontext: (text) => VERDACHT_ZEICHEN.test(text) || VERDACHT_PARTIZIP.test(text),
+    brauchtKontext: (text) => VERDACHT_ZEICHEN.test(text) || VERDACHT_PARTIZIP.test(text) ||
+      VERDACHT_FEIERTAG.test(text),
     formen,
   };
 

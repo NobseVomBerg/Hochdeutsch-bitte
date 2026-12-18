@@ -10,7 +10,7 @@
   const STANDARD = {
     aktiv: true,
     markieren: false, // geänderte Stellen unterstreichen, Original beim Überfahren
-    gruppen: { zeichen: true, paare: true, doppel: true, partizip: true, eigene: true },
+    gruppen: { zeichen: true, paare: true, doppel: true, partizip: true, feiertage: true, eigene: true },
     ausnahmen: [], // Hostnamen, auf denen nichts geändert wird
     eigene: [], // {von, nach, wort}
   };

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Hochdeutsch bitte",
-  "version": "0.2.0",
-  "description": "Schreibt gegenderte Formen auf Webseiten in Standarddeutsch um: Sonderzeichen (Leser*innen), Paarformen (der/die, jede:r), Doppelnennungen und Partizipformen (Studierende).",
+  "version": "0.3.0",
+  "description": "Schreibt Webseitentexte in Standarddeutsch um: gegenderte Formen (Leser*innen, der/die, Bürgerinnen und Bürger, Studierende) und »zu Weihnachten« statt »an Weihnachten«.",
   "homepage_url": "https://github.com/NobseVomBerg/Hochdeutsch-bitte",
   "icons": {
     "48": "icons/icon.svg",
