@@ -1,0 +1,60 @@
+# Startseiten für den Praxistest (test/korpus_holen.py).
+# Von jeder Seite werden die Startseite und einige verlinkte Unterseiten gelesen.
+
+# Presse und Medien
+https://taz.de/
+https://netzpolitik.org/
+https://www.tagesschau.de/
+https://www.deutschlandfunk.de/
+https://www.zdfheute.de/
+https://www.spiegel.de/
+https://www.sueddeutsche.de/
+https://www.fr.de/
+https://www.tagesspiegel.de/
+https://correctiv.org/
+https://uebermedien.de/
+https://www.fluter.de/
+https://www.jetzt.de/
+https://missy-magazine.de/
+https://www.queer.de/
+https://www.heise.de/
+
+# Hochschulen
+https://www.hu-berlin.de/de
+https://www.fu-berlin.de/
+https://www.uni-hamburg.de/
+https://www.uni-koeln.de/
+https://tu-dresden.de/
+https://www.uni-muenchen.de/
+https://www.uni-leipzig.de/
+https://www.studierendenwerke.de/
+https://www.daad.de/de/
+https://www.stw.berlin/
+
+# Städte und Behörden
+https://www.berlin.de/
+https://www.hamburg.de/
+https://www.hannover.de/
+https://www.muenchen.de/
+https://www.freiburg.de/
+https://www.luebeck.de/
+https://www.bundesregierung.de/breg-de
+https://www.bpb.de/
+https://www.arbeitsagentur.de/
+
+# Parteien, Gewerkschaften, Verbände
+https://www.gruene.de/
+https://www.spd.de/
+https://www.die-linke.de/
+https://www.gew.de/
+https://www.verdi.de/
+https://www.dgb.de/
+https://www.amnesty.de/
+https://www.greenpeace.de/
+https://www.nabu.de/
+https://www.adfc.de/
+https://www.vcd.org/
+https://www.caritas.de/
+https://www.diakonie.de/
+https://www.awo.org/
+https://www.kulturrat.de/

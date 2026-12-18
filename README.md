@@ -108,6 +108,8 @@ src/einstellungen.js     Vorgaben, Laden und Speichern
 src/popup/               Aufklappfenster
 src/optionen/            Einstellungsseite
 test/faelle.js           Testfälle für das Regelwerk
+test/korpus_holen.py     Praxistest: Texte echter Seiten einsammeln
+test/korpus.html         Praxistest: Auswertung im Browser
 ```
 
 Tests laufen ohne weitere Werkzeuge im Browser: einen einfachen Webserver im
@@ -117,6 +119,15 @@ Content-Script auf einer Beispielseite, mit `?markieren` samt Markierung. Mit
 Node geht es auch auf der Kommandozeile: `node test/lauf.js`.
 
 Neue Regeln beginnen mit einem Testfall in `test/faelle.js`.
+
+### Praxistest auf echten Seiten
+
+`python test/korpus_holen.py` liest die Startseiten aus
+`test/korpus_seiten.txt` samt einiger Unterseiten und legt den sichtbaren Text
+in `test/korpus/` ab. `http://localhost:8765/test/korpus.html` lässt das
+Regelwerk darüberlaufen und zeigt zwei Listen: jede Änderung mit Häufigkeit
+und Umfeld, und verdächtige Formen, die stehen geblieben sind. Die Texte
+gehören den jeweiligen Websites; `test/korpus/` steht in `.gitignore`.
 
 Paket für addons.mozilla.org bauen (braucht Node und
 [web-ext](https://github.com/mozilla/web-ext)):

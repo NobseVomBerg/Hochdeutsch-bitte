@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hochdeutsch bitte – Praxistest</title>
+<style>
+  body { font: 14px/1.45 system-ui, sans-serif; margin: 1.5rem; }
+  table { border-collapse: collapse; margin: .5rem 0 2rem; }
+  td, th { border: 1px solid #ccc; padding: .2rem .5rem; text-align: left; vertical-align: top; }
+  td.zahl { text-align: right; font-variant-numeric: tabular-nums; }
+  .alt { color: #b91c1c; } .neu { color: #166534; } .leise { color: #666; }
+</style>
+</head>
+<body>
+<h1>Praxistest</h1>
+<p id="stand">lädt …</p>
+<h2>Änderungen</h2>
+<table id="aenderungen"><thead><tr><th>Anzahl</th><th>Original</th><th>Ergebnis</th><th>Beispiel</th><th>Websites</th></tr></thead><tbody></tbody></table>
+<h2>Liegengeblieben</h2>
+<table id="reste"><thead><tr><th>Art</th><th>Anzahl</th><th>Form</th><th>Beispiel</th></tr></thead><tbody></tbody></table>
+
+<script src="../src/regeln.js"></script>
+<script>
+/*
+ * Lässt das Regelwerk über die Texte aus test/korpus/daten.json laufen
+ * (erzeugt von test/korpus_holen.py) und zeigt, was geändert wurde und welche
+ * verdächtigen Formen stehen geblieben sind.
+ */
+(async function () {
+  'use strict';
+  const RAND = 45;
+  const RESTE = {
+    // Formen, die die Regeln eigentlich hätten treffen sollen
+    sonderzeichen: /(?<![\p{L}])\p{Lu}[\p{L}-]*(?:[*_:·]|\/-?)[iI]n(?:nen)?(?![\p{L}])/gu,
+    binnenI: /(?<![\p{L}])\p{Lu}\p{Ll}+In(?:nen)?(?![\p{L}])/gu,
+    paarform: /(?<![\p{L}])\p{L}+[*_:·]\p{Ll}{1,6}(?![\p{L}])/gu,
+    doppelnennung: /(?<![\p{L}])\p{Lu}[\p{L}-]*innen\s+(?:und|oder|sowie|bzw\.)\s+(?:\p{Ll}+\s+)?\p{Lu}\p{L}+|(?<![\p{L}])\p{Lu}\p{L}+\s+(?:und|oder|sowie|bzw\.)\s+(?:\p{Ll}+\s+)?\p{Lu}[\p{L}-]*innen(?![\p{L}])/gu,
+    partizip: /(?<![\p{L}])\p{Lu}[\p{L}-]*end(?:e[nrm]?|en\p{Ll}+)(?![\p{L}])/gu,
+    feiertag: /(?<![\p{L}])[Aa]n\s+(?:Weihnachten|Ostern|Pfingsten|Silvester|Neujahr|Heiligabend|Karfreitag|Allerheiligen|Fasching|Karneval|Halloween)(?![\p{L}])/gu,
+  };
+
+  const daten = await (await fetch('korpus/daten.json')).json();
+  const aenderungen = new Map();
+  const reste = new Map();
+  let zeichen = 0;
+  let bloecke = 0;
+  let stellen = 0;
+  const t0 = performance.now();
+
+  for (const website of daten.websites) {
+    for (const seite of website.seiten) {
+      for (const block of seite.bloecke) {
+        zeichen += block.length;
+        bloecke++;
+        const erg = HochdeutschBitte.umschreiben(block);
+        for (const s of erg.stellen) {
+          stellen++;
+          const neu = erg.text.slice(s.start, s.ende);
+          const schluessel = s.original + ' → ' + neu;
+          let e = aenderungen.get(schluessel);
+          if (!e) {
+            e = { original: s.original, neu, anzahl: 0, websites: new Set(),
+              davor: erg.text.slice(Math.max(0, s.start - RAND), s.start),
+              danach: erg.text.slice(s.ende, s.ende + RAND) };
+            aenderungen.set(schluessel, e);
+          }
+          e.anzahl++;
+          e.websites.add(website.quelle);
+        }
+        for (const [art, muster] of Object.entries(RESTE)) {
+          muster.lastIndex = 0;
+          let m;
+          while ((m = muster.exec(erg.text)) !== null) {
+            const schluessel = art + '|' + m[0];
+            let e = reste.get(schluessel);
+            if (!e) {
+              e = { art, form: m[0], anzahl: 0,
+                beispiel: erg.text.slice(Math.max(0, m.index - RAND), m.index + m[0].length + RAND) };
+              reste.set(schluessel, e);
+            }
+            e.anzahl++;
+          }
+        }
+      }
+    }
+  }
+  const ms = Math.round(performance.now() - t0);
+
+  const listeA = [...aenderungen.values()].sort((a, b) => b.anzahl - a.anzahl);
+  const listeR = [...reste.values()].sort((a, b) => a.art.localeCompare(b.art) || b.anzahl - a.anzahl);
+  window.HDBKorpus = { zeichen, bloecke, stellen, ms, aenderungen: listeA, reste: listeR };
+
+  document.getElementById('stand').textContent =
+    `${daten.websites.length} Websites, ${bloecke} Textblöcke, ${zeichen} Zeichen, ` +
+    `${stellen} geänderte Stellen in ${listeA.length} verschiedenen Formen, ${ms} ms ` +
+    `(Texte vom ${daten.erstellt})`;
+
+  const zelle = (zeile, text, klasse) => {
+    const td = zeile.insertCell();
+    td.textContent = text;
+    if (klasse) td.className = klasse;
+    return td;
+  };
+  const ta = document.querySelector('#aenderungen tbody');
+  for (const e of listeA) {
+    const zeile = ta.insertRow();
+    zelle(zeile, e.anzahl, 'zahl');
+    zelle(zeile, e.original, 'alt');
+    zelle(zeile, e.neu, 'neu');
+    zelle(zeile, '…' + e.davor + '[' + e.neu + ']' + e.danach + '…', 'leise');
+    zelle(zeile, [...e.websites].join(', '), 'leise');
+  }
+  const tr = document.querySelector('#reste tbody');
+  for (const e of listeR) {
+    const zeile = tr.insertRow();
+    zelle(zeile, e.art);
+    zelle(zeile, e.anzahl, 'zahl');
+    zelle(zeile, e.form);
+    zelle(zeile, '…' + e.beispiel + '…', 'leise');
+  }
+})();
+</script>
+</body>
+</html>

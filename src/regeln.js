@@ -159,7 +159,7 @@
     'dän', 'finn', 'brit', 'schott', 'griech', 'tschech', 'slowak', 'kroat', 'serb', 'bulgar',
     'rumän', 'chines', 'portugies', 'vietnames', 'libanes', 'sudanes', 'kurd', 'afghan',
     'sachs', 'hess', 'schwab', 'fries', 'preuß', 'bask', 'katalan', 'mongol', 'tatar', 'jud',
-    'lett'];
+    'lett', 'uigur', 'kasach', 'usbek', 'tschetschen', 'jesid', 'sorb', 'drus'];
   const SCHWACH_E_GENAU = new Set(['pol', 'ir', 'est']);
 
   // Schwach gebeugt ohne -e (Student, Journalist, Held)
@@ -214,7 +214,7 @@
     if (!f && endetAuf(l, E_MEHRZAHL_IER)) f = { sg: stamm, pl: an('e'), fuge: stamm };
     if (!f && /(?:er|el)$/.test(l)) f = { sg: stamm, pl: stamm, fuge: stamm };
     if (!f && l.endsWith('or')) f = { sg: stamm, pl: an('en') };
-    if (!f) f = { sg: stamm, pl: an('e'), fuge: stamm };
+    if (!f) f = { sg: stamm, pl: an('e'), fuge: stamm, geraten: true }; // keine Regel griff
 
     f.datpl = /[ns]$/.test(f.pl) ? f.pl : f.pl + 'n';
     f.obl = f.schwach ? f.pl : f.sg; // Akkusativ und Dativ Einzahl
@@ -264,7 +264,14 @@
     'danke', 'ihnen', 'denen', 'deren', 'dessen', 'wessen', 'wen', 'wem', 'eben', 'oben',
     'unten', 'hinten', 'vorne', 'außen', 'innen', 'drinnen', 'draußen', 'morgen', 'gestern',
     'seitdem', 'zudem', 'trotzdem', 'nachdem', 'indem', 'außerdem', 'alles', 'es', 'er', 'sie',
-    'wer', 'hier', 'mehr', 'sehr', 'nie', 'je', 'ihre', 'ihren', 'ihrem', 'ihrer']);
+    'wer', 'hier', 'mehr', 'sehr', 'nie', 'je', 'ihre', 'ihren', 'ihrem', 'ihrer',
+    // feste Wendungen: vor allem, unter anderem, bei weitem, seit langem
+    'allem', 'anderem', 'weitem', 'kurzem', 'langem', 'längerem']);
+  // großgeschrieben nur, weil sie am Satzanfang stehen
+  const KEIN_NOMEN = new Set(['als', 'wie', 'wenn', 'ob', 'weil', 'dass', 'da', 'und', 'oder',
+    'aber', 'denn', 'auch', 'nur', 'noch', 'schon', 'nicht', 'er', 'sie', 'es', 'ich', 'du', 'wir',
+    'ihr', 'wer', 'was', 'ist', 'war', 'bin', 'bist', 'wird', 'wurde', 'bleibt', 'heute', 'jetzt',
+    'dann', 'hier', 'dort', 'früher', 'einst', 'selbst', 'zugleich', 'außerdem', 'zudem']);
   const SATZANFANG = new Set(['.', '!', '?', ':', '„', '“', '"', '»', '«', '(', '–', '—']);
   const TOKEN = /[\p{L}\p{N}]+(?:[*_:·/][\p{L}]+)*|[^\s\p{L}\p{N}]/gu;
 
@@ -300,11 +307,16 @@
         const v = i - 1 >= erstes ? toks[i - 1] : null;
         if (v) {
           if (PRAEP.has(v.w.toLowerCase())) k.praep = { w: v.w.toLowerCase() };
-          else k.davor = v.w;
+          else k.davor = v.w; // auch ein Komma: dann ist »das« ein Relativpronomen
         }
         break;
       }
-      if (PRAEP.has(w)) { k.praep = { w }; break; }
+      if (PRAEP.has(w)) {
+        // »nach wie vor« und »bis zu 100 …« regieren das Substantiv nicht
+        const v = i - 1 >= erstes ? toks[i - 1].w.toLowerCase() : '';
+        if (!((w === 'vor' && v === 'wie') || (w === 'zu' && v === 'bis'))) k.praep = { w };
+        break;
+      }
       if (ZAHL.has(w) || /^\p{N}/u.test(w)) { i--; continue; }
       const satzanfang = (i === 0 && anfang === 0) || (i > 0 && SATZANFANG.has(toks[i - 1].w));
       if (k.adj.length < 3 && !KEIN_ADJ.has(w) && /(?:e|en|er|em|es)$/.test(w) &&
@@ -320,7 +332,8 @@
       // das Wort, an dem die Suche endete: mitten im Satz großgeschrieben = Substantiv
       const tok = toks[i];
       k.halt = tok.w.toLowerCase();
-      k.haltNomen = istGross(tok.w) && i > 0 && !SATZANFANG.has(toks[i - 1].w);
+      const satzanfang = i === 0 ? anfang === 0 : SATZANFANG.has(toks[i - 1].w);
+      k.haltNomen = istGross(tok.w) && !(satzanfang && KEIN_NOMEN.has(k.halt));
     }
     return k;
   }
@@ -416,6 +429,10 @@
     const f = formen(stamm);
     const ende = m.index + m[0].length;
     const vl = vorher.length;
+    // Dateinamen und Bezeichner: 2019_Alles_in_Allem
+    if (t[m.index - 1] === '_' || /^[_*:][\p{L}\p{N}]/u.test(t.slice(ende, ende + 2))) return null;
+    // »WortIn« ohne erkennbare Personenbezeichnung ist eher ein Eigenname oder Satzfehler
+    if (!mehrzahl && f.geraten && m[0].charAt(stamm.length) === 'I') return null;
 
     if (mehrzahl) {
       if (rest) return f.fuge + rest; // Leser*innenbrief → Leserbrief
@@ -642,6 +659,8 @@
   // ---------------------------------------------------------------------
 
   // [Partizip ohne Endung, Substantiv, nur mit Wort davor?]
+  // Drittes Feld: true = nie allein (»Fahrende«, »Zahlende«), 'e' = allein nur
+  // nicht mit der Endung -e (»das Spielende«, »zum Mietende« sind ein Ende).
   // Nur was hier steht, wird ersetzt. Eingebürgerte Wörter wie Vorsitzende,
   // Reisende, Auszubildende, Alleinerziehende bleiben, wie sie sind.
   const PARTIZIPIEN = [
@@ -662,17 +681,18 @@
     ['bewerbend', 'Bewerber'], ['gründend', 'Gründer'], ['vertretend', 'Vertreter'],
     ['dienstleistend', 'Dienstleister'], ['antragstellend', 'Antragsteller'],
     ['empfangend', 'Empfänger'], ['beziehend', 'Bezieher', true], ['zahlend', 'Zahler', true],
+    ['verdienend', 'Verdiener', true], ['interviewend', 'Interviewer'],
     // Verkehr
     ['fahrend', 'Fahrer', true], ['zufußgehend', 'Fußgänger'], ['fußgehend', 'Fußgänger'],
     ['fahrzeugführend', 'Fahrzeugführer'], ['pendelnd', 'Pendler'], ['radelnd', 'Radler'],
     // Publikum, Kundschaft, Nutzung
     ['besuchend', 'Besucher'], ['zuschauend', 'Zuschauer'], ['zuhörend', 'Zuhörer'],
     ['lesend', 'Leser'], ['nutzend', 'Nutzer'], ['anwendend', 'Anwender'],
-    ['spielend', 'Spieler', true], ['kaufend', 'Käufer'], ['konsumierend', 'Konsument'],
+    ['spielend', 'Spieler', 'e'], ['kaufend', 'Käufer'], ['anrufend', 'Anrufer'], ['konsumierend', 'Konsument'],
     ['verbrauchend', 'Verbraucher'], ['abonnierend', 'Abonnent'], ['rauchend', 'Raucher'],
     ['gewinnend', 'Gewinner'],
     // Wohnen
-    ['wohnend', 'Wohner', true], ['mietend', 'Mieter', true], ['besitzend', 'Besitzer', true],
+    ['wohnend', 'Wohner', true], ['mietend', 'Mieter', 'e'], ['besitzend', 'Besitzer', true],
     // Politik, Gesellschaft
     ['wählend', 'Wähler'], ['kandidierend', 'Kandidat'], ['demonstrierend', 'Demonstrant'],
     ['protestierend', 'Demonstrant'], ['wandernd', 'Wanderer'], ['mitstreitend', 'Mitstreiter'],
@@ -716,13 +736,19 @@
   const MENGE_ER = new Set(['vieler', 'zahlreicher', 'etlicher', 'sämtlicher', 'anderer',
     'weiterer', 'beider']);
   const PRAEP_AKK = new Set(['für', 'durch', 'gegen', 'ohne', 'um']);
+  // enden wie Adverbien, stehen aber nicht beim Partizip
+  const KEIN_ADVERB = new Set(['wenig', 'einig', 'übrig', 'natürlich', 'endlich', 'eigentlich',
+    'hoffentlich', 'wahrscheinlich', 'plötzlich', 'lediglich', 'schließlich', 'nämlich',
+    'bekanntlich', 'tatsächlich', 'hauptsächlich', 'ausschließlich', 'zusätzlich', 'möglich']);
   const KOPULA_EINZAHL = new Set(['ist', 'war', 'bin', 'bist', 'wird', 'wurde', 'bleibt', 'blieb',
     'sei', 'wäre']);
 
-  function partizipEintrag(l) {
+  function partizipEintrag(l, endung) {
     if (endetAuf(l, PARTIZIP_AUSNAHMEN)) return null;
     for (const e of PARTIZIPIEN) {
-      if (l.endsWith(e[0]) && !(e[2] && l === e[0])) return e;
+      if (!l.endsWith(e[0])) continue;
+      if (l === e[0] && (e[2] === true || (e[2] === 'e' && endung === 'e'))) continue;
+      return e;
     }
     return null;
   }
@@ -740,14 +766,14 @@
       const l = w.toLowerCase();
       for (let i = l.indexOf('end'); i >= 0 && !stamm; i = l.indexOf('end', i + 1)) {
         const schluss = /^(?:(e[nrm]?)|en(\p{Ll}+))$/u.exec(w.slice(i + 3));
-        if (!schluss || !partizipEintrag(l.slice(0, i + 3))) continue;
+        if (!schluss || !partizipEintrag(l.slice(0, i + 3), schluss[1] || 'en')) continue;
         stamm = w.slice(0, i + 3);
         endung = schluss[1] || 'en';
         rest = schluss[2] || '';
       }
       if (!stamm) return null;
     }
-    const eintrag = partizipEintrag(stamm.toLowerCase());
+    const eintrag = partizipEintrag(stamm.toLowerCase(), endung);
     if (!eintrag) return null;
     const kopf = stamm.slice(0, stamm.length - eintrag[0].length);
     const wort = kopf
@@ -766,10 +792,20 @@
     const satzanfang = davor === '' || SATZANFANG.has(davor[davor.length - 1]);
     if (satzanfang && /^\s+\p{Lu}/u.test(t.slice(ende, ende + 12))) return null;
 
+    // »professionell Pflegende«: mit Adverb davor ist das Partizip noch Verbform
+    const adverb = /(?<!\p{L})(\p{Ll}+)$/u.exec(davor);
+    if (adverb && /(?:ell|lich|ig|isch|los|bar|sam)$/.test(adverb[1]) &&
+        !KEIN_ADVERB.has(adverb[1])) return null;
+
     const k = kontext(voll, pos);
-    const dw = k.det ? k.det.w.toLowerCase() : '';
+    let dw = k.det ? k.det.w.toLowerCase() : '';
     const kontraktion = !!(k.det && k.det.kontraktion);
-    if (dw === 'das') return null; // das Spielende
+    if (dw === 'das') {
+      // »das Spielende« ist ein Ende. Nach Komma, in einer Aufzählung oder mit
+      // anderer Endung ist »das« kein Artikel zu diesem Wort.
+      if (endung === 'e' && !k.koord && k.davor !== ',') return null;
+      dw = '';
+    }
     if (kontraktion && dw === 'der') return null; // »zur Studierenden«: eine bestimmte Frau
     const letztesAdj = k.adj.length ? k.adj[k.adj.length - 1].w.toLowerCase() : '';
 
@@ -900,6 +936,8 @@
   // Schnittstelle
   // ---------------------------------------------------------------------
 
+  const UNSICHTBAR = /[\u00ad\u200b]/;
+  const UNSICHTBAR_ALLE = /[\u00ad\u200b]/g;
   const GRUPPEN = { paare: true, doppel: true, zeichen: true, partizip: true, feiertage: true,
     eigene: true };
 
@@ -913,8 +951,12 @@
   function umschreiben(text, optionen) {
     const o = optionen || {};
     const g = Object.assign({}, GRUPPEN, o.gruppen);
-    const vorher = o.vorher || '';
-    const fa = new Fassung(String(text));
+    // Weiche Trennstellen und breitenlose Leerzeichen zerteilen Wörter unsichtbar
+    // (»Po\u00adli\u00adzis\u00adt:in\u00adnen«). Die Regeln laufen über den Text ohne sie.
+    const roh = String(text);
+    const getrennt = UNSICHTBAR.test(roh);
+    const vorher = (o.vorher || '').replace(UNSICHTBAR_ALLE, '');
+    const fa = new Fassung(getrennt ? roh.replace(UNSICHTBAR_ALLE, '') : roh);
     // Die eigene Liste läuft zuerst: Was der Nutzer festlegt, hat Vorrang.
     if (g.eigene && Array.isArray(o.eigene) && o.eigene.length) gruppeEigene(fa, o.eigene);
     if (g.paare) gruppePaare(fa);
@@ -922,6 +964,7 @@
     if (g.zeichen && VERDACHT_ZEICHEN.test(fa.t)) gruppeZeichen(fa, vorher);
     if (g.partizip && VERDACHT_PARTIZIP.test(fa.t)) gruppePartizip(fa, vorher);
     if (g.feiertage && VERDACHT_FEIERTAG.test(fa.t)) gruppeFeiertage(fa, vorher);
+    if (getrennt && !fa.marken.length) return { text: roh, stellen: [] }; // nichts zu tun
     return {
       text: fa.t,
       stellen: fa.marken.map((k) => ({ start: k.s, ende: k.e, original: k.o })),
@@ -931,8 +974,8 @@
   const api = {
     umschreiben,
     /** Lohnt es, den Text davor mitzugeben? */
-    brauchtKontext: (text) => VERDACHT_ZEICHEN.test(text) || VERDACHT_PARTIZIP.test(text) ||
-      VERDACHT_FEIERTAG.test(text),
+    brauchtKontext: (text) => UNSICHTBAR.test(text) || VERDACHT_ZEICHEN.test(text) ||
+      VERDACHT_PARTIZIP.test(text) || VERDACHT_FEIERTAG.test(text),
     formen,
   };
 

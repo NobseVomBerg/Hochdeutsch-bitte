@@ -1,5 +1,6 @@
 node_modules/
 web-ext-artifacts/
 .claude/
+test/korpus/
 *.zip
 *.xpi
