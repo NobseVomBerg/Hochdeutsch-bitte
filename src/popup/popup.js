@@ -64,8 +64,8 @@
     await api.tabs.reload(tab.id);
     window.close();
   });
-  $('optionen').addEventListener('click', () => {
-    api.runtime.openOptionsPage();
+  $('optionen').addEventListener('click', async () => {
+    await api.runtime.openOptionsPage();
     window.close();
   });
 

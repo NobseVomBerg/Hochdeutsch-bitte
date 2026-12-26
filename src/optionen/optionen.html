@@ -18,8 +18,15 @@
   .kopf { color: var(--text-2); font-size: .85rem; }
   #ergebnis { min-height: 4.5rem; padding: .6rem .7rem; background: var(--flaeche-2); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .5rem; }
   #ergebnis span { text-decoration: underline dotted var(--marke) 2px; text-underline-offset: 3px; cursor: help; }
+  #ergebnis span.offen::after { content: " (" attr(title) ")"; color: var(--text-2); font-size: .85em; }
   #gespeichert { color: var(--text-2); margin-left: auto; font-size: .9rem; }
-  @media (max-width: 520px) { .zeile { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) {
+    main { padding-top: 1.25rem; }
+    .zeile { grid-template-columns: 1fr 1fr; margin-bottom: 1rem; }
+    .zeile label { white-space: normal; }
+    .kopf { margin-bottom: .4rem; }
+    .kopf span:empty { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -54,7 +61,7 @@
     <span>Eigene Ersetzungen <small>Die Liste weiter unten</small></span></label>
   <label class="schalter"><input type="checkbox" id="markieren">
     <span>Änderungen markieren
-      <small>Unterstreicht geänderte Stellen auf Webseiten und zeigt beim Überfahren das Original. Zum Prüfen gedacht.</small></span></label>
+      <small>Unterstreicht geänderte Stellen auf Webseiten und zeigt <span class="mit-maus">beim Überfahren</span><span class="mit-finger">beim Antippen</span> das Original. Zum Prüfen gedacht.</small></span></label>
 </section>
 
 <section id="ausprobieren">

@@ -2,11 +2,11 @@
 
 [![Prüfung](https://github.com/NobseVomBerg/Hochdeutsch-bitte/actions/workflows/pruefung.yml/badge.svg)](https://github.com/NobseVomBerg/Hochdeutsch-bitte/actions/workflows/pruefung.yml)
 
-Browser-Erweiterung für Firefox, die gegenderte Formen auf Webseiten in
-Standarddeutsch umschreibt. Aus »Liebe Leser\*innen, jede:r Kolleg:in ist
-eingeladen« wird »Liebe Leser, jeder Kollege ist eingeladen«. Dazu kommen
-Regeln, die nichts mit Gendern zu tun haben, etwa »zu Weihnachten« statt
-»an Weihnachten«.
+Browser-Erweiterung für Firefox auf dem Rechner und auf Android, die gegenderte
+Formen auf Webseiten in Standarddeutsch umschreibt. Aus »Liebe Leser\*innen,
+jede:r Kolleg:in ist eingeladen« wird »Liebe Leser, jeder Kollege ist
+eingeladen«. Dazu kommen Regeln, die nichts mit Gendern zu tun haben, etwa
+»zu Weihnachten« statt »an Weihnachten«.
 
 Die Erweiterung arbeitet vollständig im Browser. Sie überträgt keine Daten und
 lädt nichts nach.
@@ -64,9 +64,12 @@ damit sich nichts ändert, was man selbst schreibt oder abschickt.
 - **Aufklappfenster**: ein- und ausschalten, die aktuelle Website ausnehmen,
   Änderungen markieren.
 - **Änderungen markieren**: unterstreicht geänderte Stellen und zeigt beim
-  Überfahren das Original. Zum Prüfen der Regeln gedacht.
+  Überfahren oder Antippen das Original. Zum Prüfen der Regeln gedacht.
 - **Einstellungen**: Regelgruppen, eigene Ersetzungen, ausgenommene Websites
   und ein Feld zum Ausprobieren.
+
+Auf Android gibt es keine Symbolleiste. Dort stehen Symbol und Zähler im Menü
+von Firefox unter »Erweiterungen«; Antippen öffnet das Aufklappfenster.
 
 ## Zum Testen in Firefox laden
 
@@ -77,7 +80,21 @@ damit sich nichts ändert, was man selbst schreibt oder abschickt.
 
 Ein temporäres Add-on bleibt bis zum Beenden von Firefox geladen. Nach
 Änderungen am Code genügt »Neu laden« auf derselben Seite. Vorausgesetzt wird
-Firefox 140 oder neuer.
+Firefox 140 oder neuer, auf Android Firefox 142 oder neuer.
+
+### Auf einem Android-Gerät
+
+Zum Ausprobieren lädt `test/android.py` die Erweiterung vom Rechner aus in
+Firefox auf dem Handy. Gebraucht werden Python und `adb` aus den
+Android-Plattform-Tools.
+
+1. In den Entwickleroptionen des Handys »USB-Debugging« einschalten, in den
+   Einstellungen von Firefox (Abschnitt »Erweitert«) »Externes Debugging über
+   USB«.
+2. Handy per USB anschließen und die Nachfrage bestätigen.
+3. `python test/android.py` starten. Auch ein Emulator aus Android Studio geht.
+
+Beim Beenden von Firefox ist die Erweiterung wieder weg.
 
 ## Grenzen
 
@@ -120,6 +137,7 @@ src/einstellungen.js     Vorgaben, Laden und Speichern
 src/popup/               Aufklappfenster
 src/optionen/            Einstellungsseite
 test/faelle.js           Testfälle für das Regelwerk
+test/android.py          Erweiterung in Firefox auf einem Android-Gerät laden
 test/korpus_holen.py     Praxistest: Texte echter Seiten einsammeln
 test/korpus.html         Praxistest: Auswertung im Browser
 ```

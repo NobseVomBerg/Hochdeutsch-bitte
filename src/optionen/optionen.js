@@ -56,6 +56,10 @@
     ziel.append(erg.text.slice(p));
   }
   $('probe').addEventListener('input', probeZeigen);
+  // ohne Maus kein Tooltip: Antippen blendet das Original ein und wieder aus
+  $('ergebnis').addEventListener('click', (e) => {
+    if (e.target.title) e.target.classList.toggle('offen');
+  });
 
   // --- Eigene Ersetzungen -------------------------------------------------
 

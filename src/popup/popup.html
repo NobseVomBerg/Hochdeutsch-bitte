@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hochdeutsch bitte</title>
 <link rel="stylesheet" href="../oberflaeche.css">
 <style>
@@ -14,6 +15,10 @@
   #stand strong { font-variant-numeric: tabular-nums; }
   footer { display: flex; gap: .5rem; margin-top: .7rem; }
   footer button { flex: 1; }
+  /* Firefox für Android zeigt das Aufklappfenster über die ganze Breite */
+  @media (hover: none) {
+    body { width: auto; min-width: 300px; max-width: 30rem; margin: 0 auto; }
+  }
 </style>
 </head>
 <body>
@@ -28,7 +33,7 @@
 <label class="schalter"><input type="checkbox" id="seite">
   <span>Auf dieser Website <small id="host"></small></span></label>
 <label class="schalter"><input type="checkbox" id="markieren">
-  <span>Änderungen markieren <small>Unterstreicht geänderte Stellen, Original beim Überfahren</small></span></label>
+  <span>Änderungen markieren <small>Unterstreicht geänderte Stellen, Original <span class="mit-maus">beim Überfahren</span><span class="mit-finger">beim Antippen</span></small></span></label>
 
 <footer>
   <button id="neuladen" class="haupt" hidden>Seite neu laden</button>

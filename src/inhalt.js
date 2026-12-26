@@ -160,9 +160,16 @@
     }, 400);
   }
 
+  /** Ohne Maus gibt es keinen Tooltip: Antippen blendet das Original ein und wieder aus. */
+  function antippen(e) {
+    const marke = e.target && typeof e.target.closest === 'function' && e.target.closest('span[data-hdb]');
+    if (marke) marke.setAttribute('data-hdb', marke.getAttribute('data-hdb') ? '' : 'offen');
+  }
+
   function los() {
     einreihen(document);
     abarbeiten();
+    if (cfg.markieren) document.addEventListener('click', antippen, true);
     new MutationObserver((aenderungen) => {
       for (const a of aenderungen) {
         if (a.type === 'characterData') einreihen(a.target);

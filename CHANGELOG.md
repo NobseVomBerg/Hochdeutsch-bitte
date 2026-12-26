@@ -3,6 +3,15 @@
 Jede veröffentlichte Version hat hier einen Abschnitt. Sein Text wird beim
 Anlegen eines Releases bei GitHub übernommen.
 
+## 0.5.0 – 2026-12-26
+
+- Firefox für Android wird unterstützt, ab Version 142 (geprüft mit Firefox 162
+  unter Android 15). Aufklappfenster und Einstellungen passen sich dem
+  Bildschirm an, Schrift und Schaltflächen sind auf Touchscreens größer.
+- »Änderungen markieren«: Antippen oder Anklicken einer markierten Stelle
+  blendet das Original ein. Bisher zeigte es sich nur beim Überfahren mit der
+  Maus.
+
 ## 0.4.2 – 2026-12-18
 
 - Einstellungsseite: Spalten der eigenen Liste sind ausgerichtet, alle

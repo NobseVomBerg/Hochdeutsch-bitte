@@ -16,10 +16,9 @@ leicht abweichen.
    Mozillas Richtlinien und die Entwicklervereinbarung zu bestätigen.
 3. Vertriebsweg: »Auf dieser Website«.
 4. Datei hochladen. Die automatische Prüfung sollte ohne Fehler durchlaufen;
-   dieselbe Prüfung läuft schon bei GitHub. Die eine Warnung zu Firefox für
-   Android (siehe unten) ist unschädlich.
-5. Plattformen: nur Firefox für den Rechner. Firefox für Android abwählen,
-   falls es angeboten wird; dort ist die Erweiterung nicht getestet.
+   dieselbe Prüfung läuft schon bei GitHub.
+5. Plattformen: Firefox für den Rechner und ab Version 0.5.0 auch Firefox für
+   Android. Beides steht im Manifest. Bei älteren Versionen Android abwählen.
 6. Frage nach Quelltext: Nein. Der Code liegt unverändert im Paket, ohne
    Verkleinerung und ohne Bauschritt.
 7. Angaben zum Add-on aus den Abschnitten unten übernehmen.
@@ -31,6 +30,26 @@ leicht abweichen.
 Mit dem ersten Hochladen wird die Add-on-Kennung
 `hochdeutsch-bitte@extension` endgültig. Name, Texte und Bilder lassen sich
 später jederzeit ändern.
+
+## Neue Version nachreichen
+
+Gibt es den Eintrag schon, etwa mit Version 0.4.2, bleibt er mit allen Texten
+und Bildern bestehen. Es kommt nur ein Paket dazu:
+
+1. Paket der neuen Version von der
+   [Release-Seite](https://github.com/NobseVomBerg/Hochdeutsch-bitte/releases)
+   herunterladen. Nicht entpacken.
+2. Unter <https://addons.mozilla.org/de/developers/addons> bei der Erweiterung
+   »Neue Version« wählen. Steht dort nur »Fortsetzen«, ist die erste
+   Einreichung noch nicht abgeschlossen.
+3. Datei auswählen und die Prüfung abwarten. Bei »Mit welchen Anwendungen ist
+   diese Version kompatibel?« ist ab 0.5.0 auch »Firefox für Android« angehakt.
+   Mozilla liest das aus dem Manifest, das Häkchen lässt sich dort nicht ändern.
+4. »Müssen Sie Quelltext einreichen?«: Nein.
+5. Bei »Versionshinweise« den Abschnitt aus `CHANGELOG.md` einfügen und mit
+   »Version übermitteln« abschließen.
+
+Wartet die vorige Version noch auf ihre Überprüfung, ersetzt die neue sie.
 
 ## Sprache des Eintrags
 
@@ -76,9 +95,9 @@ Eingebürgerte Wörter bleiben stehen: Vorsitzende, Reisende, Auszubildende. Ebe
 
 **Bedienung**
 
-- Das Symbol zeigt, wie viele Stellen auf der Seite geändert wurden.
+- Das Symbol zeigt, wie viele Stellen auf der Seite geändert wurden. Auf Android steht es im Menü unter „Erweiterungen“.
 - Einzelne Websites lassen sich ausnehmen.
-- „Änderungen markieren“ unterstreicht geänderte Stellen und zeigt beim Überfahren das Original.
+- „Änderungen markieren“ unterstreicht geänderte Stellen und zeigt beim Überfahren oder Antippen das Original.
 - Eingabefelder, Editoren und Quelltext bleiben unangetastet: Was Sie selbst schreiben oder abschicken, wird nie verändert.
 
 **Datenschutz**
@@ -146,10 +165,9 @@ Hintergrund.
 Neu aufnehmen, wenn sich die Oberfläche ändert: Webserver im Projektordner
 starten (`python -m http.server 8765`), dann `.\mozilla\bilder.ps1`.
 
-## Bekannte Warnung der Prüfung
+## Warnung bei Version 0.4.2 und älter
 
 `KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION`: Die Angabe »überträgt keine
 Daten« im Manifest versteht Firefox für Android erst ab Version 142, das
-Manifest nennt 140 als Mindestversion. Für Firefox auf dem Rechner ist das
-ohne Belang. Die Warnung verschwindet, sobald Android eigens unterstützt und
-getestet ist.
+Manifest nannte 140 als Mindestversion. Für Firefox auf dem Rechner ist das
+ohne Belang. Ab 0.5.0 nennt das Manifest für Android eigens Version 142.

@@ -59,3 +59,15 @@ input[type="text"], textarea {
   width: 100%;
 }
 textarea { resize: vertical; }
+
+/* Touchscreen: passende Hinweise, größere Schrift und Flächen. Gefragt wird nach
+   »hover«, weil Handys mit Stift ihren Zeiger als »fine« statt »coarse« melden. */
+.mit-finger { display: none; }
+@media (hover: none) {
+  .mit-maus { display: none; }
+  .mit-finger { display: inline; }
+  body { font-size: 16px; }
+  label.schalter { padding: .6rem 0; }
+  input[type="checkbox"] { width: 1.25rem; height: 1.25rem; }
+  button { min-height: 2.75rem; }
+}

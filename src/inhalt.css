@@ -5,3 +5,9 @@ span[data-hdb] {
   text-underline-offset: 3px !important;
   cursor: help !important;
 }
+/* Nach dem Antippen steht das Original dahinter (Tooltips gibt es nur mit Maus). */
+span[data-hdb="offen"]::after {
+  content: " (" attr(title) ")" !important;
+  font-size: .85em !important;
+  opacity: .75 !important;
+}
