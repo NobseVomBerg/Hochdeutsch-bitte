@@ -3,6 +3,15 @@
 Jede veröffentlichte Version hat hier einen Abschnitt. Sein Text wird beim
 Anlegen eines Releases bei GitHub übernommen.
 
+## 0.5.1 – 2027-01-02
+
+- »an Silvester« wird auch dann zu »zu Silvester«, wenn ein großgeschriebenes
+  Wort folgt (»an Silvester Böller zünden«). Bisher galt »Silvester« dort immer
+  als Vorname.
+- Feiertage werden nicht mehr übersehen, nur weil im selben Satz Wörter wie
+  »Teilnehmer«, »Denkmal« oder »gewöhnlich« stehen.
+- Die verbreitete Schreibweise »Sylvester« wird miterkannt.
+
 ## 0.5.0 – 2026-12-26
 
 - Firefox für Android wird unterstützt, ab Version 142 (geprüft mit Firefox 162

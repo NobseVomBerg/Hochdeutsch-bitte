@@ -852,49 +852,70 @@
   // ---------------------------------------------------------------------
 
   // Feste stehen mit »zu«, einzelne Tage mit »am«.
-  const FESTE = ['Weihnachten', 'Ostern', 'Pfingsten', 'Silvester', 'Neujahr', 'Allerheiligen',
+  const FESTE = ['Weihnachten', 'Ostern', 'Pfingsten', 'S[iy]lvester', 'Neujahr', 'Allerheiligen',
     'Allerseelen', 'Fronleichnam', R`Christi\s+Himmelfahrt`, R`Mariä\s+Himmelfahrt`,
     'Himmelfahrt', 'Fasching', 'Fastnacht', 'Karneval', 'Halloween', 'Erntedank', 'Dreikönig',
     R`Heilige?\s+Drei\s+Könige`, 'Lichtmess', 'Chanukka', 'Pessach', 'Thanksgiving'];
   const FESTTAGE = ['Heiligabend', 'Karfreitag', 'Gründonnerstag', 'Aschermittwoch',
     'Rosenmontag', 'Ostersonntag', 'Ostermontag', 'Pfingstsonntag', 'Pfingstmontag',
-    'Neujahrstag', 'Silvesterabend', 'Muttertag', 'Vatertag', 'Valentinstag',
+    'Neujahrstag', 'S[iy]lvesterabend', 'Muttertag', 'Vatertag', 'Valentinstag',
     'Reformationstag', 'Totensonntag', 'Volkstrauertag', 'Nikolaustag', 'Dreikönigstag',
     'Martinstag'];
   const RE_FEIERTAG = re(VOR + R`([Aa]n)(\s+)(?:(` + FESTE.join('|') + ')|(' +
     FESTTAGE.join('|') + '))' + NACH);
   const VERDACHT_FEIERTAG = new RegExp(R`[Aa]n\s+(?:` + FESTE.concat(FESTTAGE).join('|') + ')', 'u');
 
-  // »an« gehört hier zum Verb, Substantiv oder Adjektiv und bleibt:
-  // an Weihnachten denken, Erinnerungen an Ostern, das Schöne an Weihnachten
-  const AN_REGIERT = new RegExp(R`(?<!\p{L})(?:` +
-    R`(?:[Dd]enk|[Dd]acht|gedacht|[Ee]rinner|[Gg]laub|[Gg]ewöhn|[Zz]weif|[Oo]rientier|` +
-    R`[Vv]erdien|[Tt]eiln[ei]|teilgenommen|[Ff]esth[aä]lt|festhielt|[Gg]efällt|[Gg]efiel|` +
-    R`gefallen|[Ss]tört|stören|störte|[Nn]ervt|nerven|nervte|[Hh]ass|[Ss]chätz|geliebt|` +
-    R`Erinnerung|Gedanke|Freude|Spaß|Interesse|Kritik|Anteil|Mangel|Bedarf|Anlehnung)` +
-    R`|(?:liebe|liebst|liebt|lieben|liebte|mag|magst|mögen|mögt|mochten?|hängt|hängen|hing|` +
-    R`ändert|ändern|änderte)(?!\p{L}))`, 'u');
+  // »an« gehört hier zum Verb und bleibt: an Weihnachten denken, was mir an Ostern gefällt.
+  // Nur ganze Wörter, sonst zählen auch »Teilnehmer«, »Denkmal« oder »gewöhnlich«.
+  const AN_VERB = new RegExp(R`(?<!\p{L})(?:` +
+    R`[Dd]enk(?:en?|s?t)?|[Dd]achte(?:n|st|t)?|gedacht|[Ee]rinner\p{L}*|[Gg]laub(?:en?|s?t|ten?)?|` +
+    R`[Gg]ewöhn(?:en?|s?t|ten?)|[Zz]weif(?:le|el(?:n|s?t|ten?))|[Oo]rientier(?:en?|s?t|ten?)|` +
+    R`[Vv]erdien(?:en?|s?t|ten?)|[Tt]eiln(?:ehmen?|immt|ahm(?:en)?)|teilzunehmen|teilgenommen|` +
+    R`[Ff]esth(?:alten?|ält|ielt(?:en)?)|[Gg]efällt|[Gg]efiel(?:en)?|gefallen|` +
+    R`[Ss]tört|stören|störten?|[Nn]ervt|nerven|nervten?|[Hh]asst|hassen?|hassten?|` +
+    R`[Ss]chätzt|schätzen?|schätzten?|liebst|liebt|lieben?|liebten?|geliebt|` +
+    R`mag|magst|mögen|mögt|mochten?|hängt|hängen|hing|ändert|ändern|änderte)(?!\p{L})`, 'u');
+  // … oder zum Substantiv davor: Kindheitserinnerungen an Ostern, die Freude der Kinder an …
+  const AN_NOMEN = new RegExp(R`(?:[Ee]rinnerung(?:en)?|[Gg]edanken?|[Ff]reude|[Ss]paß|[Ii]nteresse|` +
+    R`[Kk]ritik|[Aa]nteil|[Mm]angel|[Bb]edarf|[Aa]nlehnung|[Zz]weifel|[Gg]ewöhnung|` +
+    R`[Oo]rientierung|[Tt]eilnahme|Gefallen)(?:\s+(?:der|des|von|vieler)(?:\s+\p{L}+){1,2})?` +
+    R`(?:\s+(?:mehr|auch|nur|selbst|gerade|besonders|hat|haben|hatten?|findet|finden|fand))*\s+$`, 'u');
   const AN_DAVOR = new Set(['bis', 'nah', 'nahe', 'näher', 'dicht', 'reich', 'schuld', 'vorbei',
     'dran', 'etwas', 'nichts', 'alles', 'viel', 'vieles', 'wenig', 'einiges', 'manches',
-    'brief', 'mail', 'nachricht', 'gruß', 'grüße', 'dank', 'frage', 'karte', 'appell']);
+    'brief', 'mail', 'nachricht', 'gruß', 'grüße', 'dank', 'frage', 'karte', 'appell',
+    'alternative', 'alternativen']); // »Alternative zu Silvester« hieße etwas anderes
+  // »der Opfer gedenken« steht mit dem Genitiv, das »an« gehört dann nicht dazu
+  const GEDENKEN = new RegExp(R`(?<!\p{L})(?:wird|wurde|soll|sollte)\s+` +
+    R`(?:(?:auch|erneut|wieder|gemeinsam)\s+)?(?:der|des|aller|derer|ihrer)\s` +
+    R`.*(?<!\p{L})gedacht(?!\p{L})`, 'u');
+  // »Silvester« vor einem großgeschriebenen Wort ist meist der Tag (»an Silvester Böller
+  // zünden«), selten ein Vorname: »der Preis ging an Silvester Meier«
+  const PERSON_DAVOR = new RegExp(R`(?:(?<!\p{L})(?:geht|gehen|ging|gingen|schreibt|schrieb|` +
+    R`(?:wende[nt]|wandten?|richtete?n?)\s+(?:\p{L}+\s+)?sich|` +
+    R`(?:übergab|übergibt|überreichte?|verlieh|verleiht|vergab|vergibt)(?!\p{L}).*)|` +
+    R`[Pp]reis|[Mm]edaille|[Aa]uszeichnung|[Uu]rkunde|[Hh]ommage|[Üü]bergabe|[Rr]olle|` +
+    R`[Aa]uftrag|[Aa]nfrage|[Mm]ord)\s+$`, 'u');
+  const PERSON_DANACH = new RegExp(R`^\s+(?:(?:Stallone|Groth|McCoy)|` +
+    R`\p{Lu}[\p{L}\-]*\s+(?:verliehen|vergeben|übergeben|überreicht|gerichtet))(?!\p{L})`, 'u');
+  const TEILSATZ = /[.!?;:,]|\s[-–—]\s/u;
 
   function feiertag(m, t, vorher) {
     const voll = vorher + t;
     const pos = vorher.length + m.index;
     const ende = pos + m[0].length;
+    const fest = m[3] || m[4];
     // der Teilsatz um die Fundstelle, begrenzt durch Satzzeichen
-    const links = voll.slice(Math.max(0, pos - 160), pos);
     const rechts = voll.slice(ende, ende + 160);
-    const davor = links.slice(links.search(/[^.!?;:,]*$/));
-    const schluss = rechts.search(/[.!?;:,]/);
-    const danach = schluss < 0 ? rechts : rechts.slice(0, schluss);
-    if (AN_REGIERT.test(davor) || AN_REGIERT.test(danach)) return null;
+    const davor = voll.slice(Math.max(0, pos - 160), pos).split(TEILSATZ).pop();
+    const danach = rechts.split(TEILSATZ)[0];
+    if ((AN_VERB.test(davor) || AN_VERB.test(danach)) && !GEDENKEN.test(davor + danach)) return null;
+    if (AN_NOMEN.test(davor)) return null;
     const wortDavor = /([\p{L}]+)\s+$/u.exec(davor);
     if (wortDavor && AN_DAVOR.has(wortDavor[1].toLowerCase())) return null;
     if (/(?<!\p{L})[Dd]as\s+\p{Lu}\p{L}*e\s+$/u.test(davor)) return null; // das Schöne an …
-    const fest = m[3] || m[4];
     if (/^-\p{L}/u.test(rechts)) return null; // Teil einer Zusammensetzung
-    if (fest === 'Silvester' && /^\s+\p{Lu}/u.test(rechts)) return null; // der Vorname
+    if (/^S[iy]lvester$/.test(fest) && /^\s+\p{Lu}/u.test(rechts) &&
+        (PERSON_DAVOR.test(davor) || PERSON_DANACH.test(rechts))) return null; // der Vorname
     return wie(m[1], m[3] ? 'zu' : 'am') + m[2] + fest;
   }
 
