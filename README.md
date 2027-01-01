@@ -11,6 +11,14 @@ eingeladen«. Dazu kommen Regeln, die nichts mit Gendern zu tun haben, etwa
 Die Erweiterung arbeitet vollständig im Browser. Sie überträgt keine Daten und
 lädt nichts nach.
 
+## Installieren
+
+**[Hochdeutsch bitte bei addons.mozilla.org](https://addons.mozilla.org/de/firefox/addon/hochdeutsch-bitte/)**
+
+Die Seite in Firefox öffnen und »Zu Firefox hinzufügen« wählen, auf dem
+Rechner ab Firefox 140, auf Android ab Firefox 142. Neue Versionen holt sich
+Firefox danach von selbst.
+
 ## Was umgeschrieben wird
 
 | Gruppe | Beispiele | Ergebnis |
